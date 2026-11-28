@@ -16,25 +16,20 @@
 </head>
 <body>
 
-<header class="topbar">
-  <div class="wrap">
-    <span><i class="dot"></i>HUIJIA · CLASS LEDGER</span>
-    <span id="termLabel">2026–2027 学年</span>
-  </div>
-</header>
-
 <section class="hero">
   <div class="wrap">
-    <div class="brandline">
-      <img class="crest" src="assets/crest-420.png" alt="北京市私立汇佳学校校徽">
-      <div>
-        <div class="cn">北京市私立汇佳学校</div>
-        <div class="en">BEIJING HUIJIA PRIVATE SCHOOL</div>
-      </div>
-      <div class="cls"><b id="clsName">26IB-4</b><i>班费账本</i></div>
+    <div class="school">
+      <span>北京市私立汇佳学校</span>
+      <em>BEIJING HUIJIA PRIVATE SCHOOL</em>
     </div>
 
-    <div class="kicker">本期结余 / BALANCE</div>
+    <div class="mark">
+      <h1 class="cls" id="clsName">26IB-4</h1>
+      <span class="badge">班费账本</span>
+    </div>
+    <p class="cls-sub" id="clsSub">2026–2027 学年 · 第一学期</p>
+
+    <div class="kicker">本期结余</div>
     <div class="balance num">
       <span class="cur">¥</span><span class="int" id="balInt">—</span><span class="dec" id="balDec">.00</span>
     </div>
@@ -44,7 +39,8 @@
       <span>应收 <b id="sumDue" class="num">—</b></span>
     </div>
     <div class="pending" id="pendingNote" hidden></div>
-    <div class="prog"><i id="progBar" style="width:0%"></i></div>
+
+    <div class="people" id="people" aria-hidden="true"></div>
     <div class="prog-meta">
       <span><b id="paidCount">—</b> / <span id="totalCount">—</span> 人已缴纳</span>
       <span id="updatedAt">—</span>
