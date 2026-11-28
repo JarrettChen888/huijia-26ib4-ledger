@@ -110,7 +110,10 @@
       var main = isPay ? ((it.studentName || '同学') + ' 缴班费') : (it.title || '支出');
       var meta = [it.date, isPay ? ('¥' + fmt(it.paidAmount)) : ((it.category || '') + ' · ¥' + fmt(it.amount)),
         it.by || '出纳', it.note || ''].filter(Boolean).join(' · ');
-      return '<div class="pitem" data-id="' + it.id + '">' +
+      var thumb = it.receipt
+        ? '<a href="' + esc(it.receipt) + '" target="_blank" rel="noopener"><img class="thumb" src="' + esc(it.receipt) + '" alt="凭证"></a>'
+        : '<span class="noimg">无图</span>';
+      return '<div class="pitem" data-id="' + it.id + '">' + thumb +
         '<div class="pi-main"><b>' + esc(main) + '</b><small>' + esc(meta) + '</small></div>' +
         '<div class="pi-act"><button class="ok" type="button" data-ok="' + it.id + '">确认入账</button>' +
         '<button type="button" data-no="' + it.id + '">退回</button></div></div>';
@@ -375,7 +378,7 @@
         data.expenses.unshift({
           id: uid('e'), src: it.id, date: it.date || today(), title: it.title || '支出',
           amount: Number(it.amount) || 0, category: it.category || '其他',
-          payer: it.by || '', note: it.note || ''
+          payer: it.by || '', note: it.note || '', receipt: it.receipt || ''
         });
       }
     }
