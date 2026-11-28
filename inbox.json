@@ -1,4 +1,17 @@
 {
-  "updated": "2026-11-28T07:45:56+00:00",
-  "items": []
+  "updated": "2026-11-28T08:13:46.922Z",
+  "items": [
+    {
+      "id": "p04vg9374",
+      "type": "expense",
+      "date": "2026-11-28",
+      "title": "班级白板笔 + 板擦（3 套）",
+      "amount": 42,
+      "category": "班级活动",
+      "by": "王浩涵",
+      "note": "",
+      "createdAt": "2026-11-28T08:13:33.064Z",
+      "receipt": "receipts/p04vg9374.jpg"
+    }
+  ]
 }
