@@ -1,1 +1,14 @@
-{"updated": "2026-11-28T16:45:13+08:00", "items": []}
+{
+  "updated": "2026-11-28T09:29:50.820Z",
+  "items": [
+    {
+      "id": "p07k3ys33",
+      "type": "payment",
+      "date": "2026-11-28",
+      "studentId": "s15",
+      "studentName": "冯小山",
+      "paidAmount": 100,
+      "createdAt": "2026-11-28T09:28:42.772Z"
+    }
+  ]
+}
