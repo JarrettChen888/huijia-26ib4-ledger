@@ -7,15 +7,15 @@
     "term": "2026–2027 学年 · 第一学期",
     "perCapita": 100,
     "treasurer": "陈锐豪",
-    "updated": "2026-11-28T15:11:43+08:00",
+    "updated": "2026-11-28T07:21:21+00:00",
     "privacy": "full",
     "repo": "JarrettChen888/huijia-26ib4-ledger",
     "adminPasswordHash": "47012d6a8e8c18e60526a997caabc66257cac6b3457b51186968fc68c9c48673",
     "rules": [
-      "每人 ¥100，全班 31 人，合计 ¥3,100。",
-      "用在班级活动、公共物品和班级用品上。",
-      "每笔支出留凭证，买了就记，记完公开。",
-      "单笔超过 ¥300，先在班群里说一声。"
+      "班费由全班共同出资，每人 ¥100，合计 ¥3,100。",
+      "仅用于班级公共开支，收支逐笔登记。",
+      "每笔支出须附付款凭证，凭证随账目向全班公开。",
+      "账目实时公示，如有异议可向记账人或出纳提出。"
     ],
     "cashier": "王浩涵",
     "cashierPasswordHash": "5e7b571a60a7c187d6a4cb8bbedbe4e69d4caa49b51d9ddf3320afd793f146bf",
@@ -338,5 +338,17 @@
       "note": ""
     }
   ],
-  "expenses": []
+  "expenses": [
+    {
+      "id": "e30bwv334",
+      "src": "p02yh0t48",
+      "date": "2026-11-28",
+      "title": "班级打印纸 A4 一箱",
+      "amount": 58,
+      "category": "班级活动",
+      "payer": "王浩涵",
+      "note": "",
+      "receipt": "receipts/p02yh0t48.jpg"
+    }
+  ]
 }
