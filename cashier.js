@@ -221,10 +221,23 @@
     $('#tabPay').addEventListener('click', function () { switchTab('pay'); });
 
     $('#submit').addEventListener('click', submit);
-    $('#token').addEventListener('change', function () {
-      token = $('#token').value.trim();
-      if (token) localStorage.setItem(TOK_KEY, token);
+    $('#openConnect').addEventListener('click', openConnect);
+    $('#closeConnect').addEventListener('click', function () { $('#connect').classList.add('hide'); });
+    $('#connect').addEventListener('click', function (ev) {
+      if (ev.target === $('#connect')) $('#connect').classList.add('hide');
     });
+    $('#saveTok').addEventListener('click', function () {
+      var v = ($('#token').value || '').trim();
+      if (!v) { $('#token').focus(); return; }
+      localStorage.setItem(TOK_KEY, v);
+      $('#connect').classList.add('hide');
+      setMsg('已连接，可以提交了', 'ok');
+    });
+  }
+
+  function openConnect() {
+    $('#connect').classList.remove('hide');
+    setTimeout(function () { $('#token').focus(); }, 50);
   }
 
   function switchTab(which) {
@@ -255,8 +268,8 @@
 
   function submit() {
     if (!localNew.length) { setMsg('没有待提交的记录', 'err'); return; }
-    var tok = ($('#token').value || localStorage.getItem(TOK_KEY) || '').trim();
-    if (!tok) { setMsg('先填 GitHub Token（只填一次）', 'err'); $('#token').focus(); return; }
+    var tok = (($('#token') && $('#token').value) || localStorage.getItem(TOK_KEY) || '').trim();
+    if (!tok) { openConnect(); setMsg('先连一次 GitHub（设置里填 Token）', 'err'); return; }
     localStorage.setItem(TOK_KEY, tok);
 
     var repo = ledger.meta.repo;
