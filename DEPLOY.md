@@ -2,9 +2,9 @@
 
 ## 现在已经上线
 
-**https://jarrettchen888.github.io/huijia-26ib4-ledger/**
+**https://hj26ib4.cn**
 
-GitHub Pages，免费、HTTPS、没有服务器要管。推送 `main` 分支后 1 分钟左右自动更新。
+自定义域名 `hj26ib4.cn`，GitHub Pages 托管，免费、HTTPS、没有服务器要管。推送 `main` 后 1 分钟左右自动更新。
 
 ## 三个后台
 
