@@ -1,4 +1,17 @@
 {
-  "updated": "2026-11-28T14:45:47+08:00",
-  "items": []
+  "updated": "2026-11-28T07:20:05.795Z",
+  "items": [
+    {
+      "id": "p02yh0t48",
+      "type": "expense",
+      "date": "2026-11-28",
+      "title": "班级打印纸 A4 一箱",
+      "amount": 58,
+      "category": "班级活动",
+      "by": "王浩涵",
+      "note": "",
+      "createdAt": "2026-11-28T07:19:54.798Z",
+      "receipt": "receipts/p02yh0t48.jpg"
+    }
+  ]
 }
