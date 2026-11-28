@@ -7,7 +7,7 @@
 <title>出纳台 · 26IB-4 班费</title>
 <meta name="theme-color" content="#0c0c0c">
 <link rel="icon" href="assets/favicon.png">
-<link rel="stylesheet" href="style.css?v=20261128k">
+<link rel="stylesheet" href="style.css?v=20261128l">
 <style>
   body{background:#f2f0e8}
   .adm-top{background:var(--ink);color:#fff;padding:16px 0}
@@ -31,6 +31,12 @@
   .row2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
   .row2>*{min-width:0}
   @media (max-width:520px){.row2{grid-template-columns:1fr}}
+  .dw{overflow:hidden;border:1px solid var(--line-2);border-radius:8px;background:#fff}
+  .dw input[type=date]{width:100%;min-width:0;max-width:100%;border:0;border-radius:0;background:transparent;
+    padding:9px 11px;font:inherit;font-size:14px;text-align:left;-webkit-appearance:none;appearance:none;
+    color:var(--ink)}
+  .dw input[type=date]::-webkit-date-and-time-value{text-align:left}
+  .dw input[type=date]::-webkit-calendar-picker-indicator{margin-left:auto;opacity:.45}
   .row2 input,.row2 select{min-width:0;max-width:100%}
   .btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;border:1px solid var(--ink);background:var(--ink);color:#fff;border-radius:9px;padding:11px 16px;font-size:14px;cursor:pointer}
   .btn.ghost{background:#fff;color:var(--ink)}
@@ -119,7 +125,7 @@
     <section class="card" id="paneExp">
       <h3>支出信息</h3>
       <div class="row2">
-        <label class="f"><span>日期</span><input id="eDate" type="date"></label>
+        <label class="f"><span>日期</span><div class="dw"><input id="eDate" type="date"></div></label>
         <label class="f"><span>金额（元）</span><input id="eAmt" type="number" inputmode="decimal" min="0" step="0.01" placeholder="0.00"></label>
       </div>
       <label class="f"><span>用途</span><input id="eTitle" placeholder="买了什么 / 花在哪"></label>
@@ -173,6 +179,6 @@
   </div>
 </div>
 
-<script src="cashier.js?v=20261128k"></script>
+<script src="cashier.js?v=20261128l"></script>
 </body>
 </html>
