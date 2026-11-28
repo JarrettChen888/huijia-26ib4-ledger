@@ -7,7 +7,7 @@
 <title>记账台 · 26IB-4 班费账本</title>
 <meta name="theme-color" content="#0c0c0c">
 <link rel="icon" href="assets/favicon.png">
-<link rel="stylesheet" href="style.css?v=20261128g">
+<link rel="stylesheet" href="style.css?v=20261128h">
 <style>
   body{background:#f2f0e8}
   .adm-top{background:var(--ink);color:#fff;padding:18px 0}
@@ -15,13 +15,14 @@
   .adm-top img{width:34px;height:34px;filter:invert(1)}
   .adm-top b{font-size:15px;font-weight:600;letter-spacing:.02em}
   .adm-top a{margin-left:auto;font-size:12px;color:rgba(255,255,255,.7);text-decoration:none;border-bottom:1px solid rgba(255,255,255,.3)}
-  main{padding-bottom:120px}
+  main.wrap{padding-bottom:140px;padding-bottom:calc(140px + env(safe-area-inset-bottom, 0px))}
   .card{background:#fff;border:1px solid var(--line);border-radius:var(--r);padding:18px;margin-top:18px}
   .card h3{margin:0 0 12px;font-size:14px;font-weight:600;display:flex;align-items:center;gap:8px}
   .card h3:before{content:"";width:8px;height:8px;background:var(--hi);border:1px solid #dfd300}
   .card h3 .sub{margin-left:auto;font-size:11.5px;color:var(--muted);font-weight:400}
   .grid2{display:grid;grid-template-columns:1fr;gap:10px}
-  .kpis{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}
+  @media(min-width:720px){.grid2{grid-template-columns:repeat(2,minmax(0,1fr))}}
+  .kpis{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
   @media(min-width:660px){.kpis{grid-template-columns:repeat(4,1fr)}}
   .card input[readonly]{background:#f7f5ee;color:var(--ink-2)}
   @media(max-width:560px){
@@ -30,10 +31,10 @@
     .tbl th{padding:0 3px 6px;font-size:10.5px}
     .tbl .x{padding:2px 3px}
   }
-  @media(min-width:720px){.grid2{grid-template-columns:1fr 1fr}}
+
   label.f{display:block;font-size:11.5px;color:var(--muted);letter-spacing:.04em}
   label.f span{display:block;margin-bottom:4px}
-  input,select,textarea{width:100%;border:1px solid var(--line-2);background:#fff;border-radius:8px;padding:8px 10px;font:inherit;font-size:14px;color:var(--ink);outline:none}
+  input,select,textarea{width:100%;min-width:0;border:1px solid var(--line-2);background:#fff;border-radius:8px;padding:8px 10px;font:inherit;font-size:14px;color:var(--ink);outline:none}
   input:focus,select:focus,textarea:focus{border-color:var(--ink)}
   .btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;border:1px solid var(--ink);background:var(--ink);color:#fff;border-radius:8px;padding:9px 16px;font-size:13.5px;cursor:pointer;text-decoration:none}
   .btn:hover{opacity:.88}
@@ -51,7 +52,7 @@
   .tbl .x:hover{background:#f6e3e0;color:var(--due)}
   .pill{display:inline-block;font-size:10.5px;padding:1px 6px;border-radius:99px;border:1px solid var(--line-2);color:var(--muted)}
   .pill.ok{border-color:#b9dcc4;color:var(--paid);background:#f2fbf5}
-  .bar-fixed{position:fixed;left:0;right:0;bottom:0;background:rgba(242,240,232,.95);backdrop-filter:blur(8px);border-top:1px solid var(--line-2);padding:12px 0;z-index:9}
+  .bar-fixed{position:fixed;left:0;right:0;bottom:0;background:#f2f0e8;border-top:1px solid var(--line-2);padding:12px 0;padding-bottom:calc(12px + env(safe-area-inset-bottom, 0px));z-index:9}
   .bar-fixed .wrap{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
   .msg{margin-left:auto;font-size:12px;color:var(--muted)}
   .msg.err{color:var(--due)} .msg.ok{color:var(--paid)}
@@ -215,6 +216,6 @@
   </div>
 </div>
 
-<script src="admin.js?v=20261128g"></script>
+<script src="admin.js?v=20261128h"></script>
 </body>
 </html>
