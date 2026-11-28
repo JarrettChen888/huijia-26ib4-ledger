@@ -60,14 +60,15 @@
       rows.push({
         date: e.date, title: e.title || '支出',
         sub: [e.category, e.payer ? '经办 ' + e.payer : '', e.note || ''].filter(Boolean).join(' · '),
-        amount: Number(e.amount) || 0, dir: 'out'
+        amount: Number(e.amount) || 0, dir: 'out', receipt: e.receipt || ''
       });
     });
     rows.sort(function (a, b) { return String(b.date || '').localeCompare(String(a.date || '')); });
     $('#flowSub').textContent = rows.length + ' 笔';
     $('#flowBody').innerHTML = rows.map(function (r) {
       return '<tr><td>' + esc(d2(r.date)) + '</td>' +
-        '<td>' + esc(r.title) + (r.sub ? '<br><span style="color:#79766d;font-size:11px">' + esc(r.sub) + '</span>' : '') + '</td>' +
+        '<td>' + esc(r.title) + (r.sub ? '<br><span style="color:#79766d;font-size:11px">' + esc(r.sub) + '</span>' : '') +
+        (r.receipt ? '<br><a class="rc" href="' + esc(r.receipt) + '" target="_blank" rel="noopener">凭证</a>' : '') + '</td>' +
         '<td class="r ' + (r.dir === 'in' ? 'in' : 'out') + '">' + (r.dir === 'in' ? '+' : '−') + num(r.amount) + '</td></tr>';
     }).join('') || '<tr><td colspan="3" style="color:#79766d;padding:14px 4px">还没有流水</td></tr>';
 
@@ -78,7 +79,8 @@
       var isPay = it.type === 'payment';
       return '<div class="pitem"><div class="m"><b>' +
         esc(isPay ? ((it.studentName || '') + ' 缴班费') : (it.title || '支出')) + '</b>' +
-        '<small>' + esc([it.date, isPay ? '¥' + num(it.paidAmount) : (it.category || '') + ' · ¥' + num(it.amount), it.by || '出纳'].filter(Boolean).join(' · ')) + '</small></div>' +
+        '<small>' + esc([it.date, isPay ? '¥' + num(it.paidAmount) : (it.category || '') + ' · ¥' + num(it.amount), it.by || '出纳'].filter(Boolean).join(' · ')) +
+        (it.receipt ? '<br><a class="rc" href="' + esc(it.receipt) + '" target="_blank" rel="noopener">看凭证</a>' : '') + '</small></div>' +
         '<span style="color:#a98a00;white-space:nowrap">待确认</span></div>';
     }).join('') : '<p class="note">没有待确认的单据。</p>';
 
