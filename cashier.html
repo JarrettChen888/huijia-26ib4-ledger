@@ -7,7 +7,7 @@
 <title>出纳台 · 26IB-4 班费</title>
 <meta name="theme-color" content="#0c0c0c">
 <link rel="icon" href="assets/favicon.png">
-<link rel="stylesheet" href="style.css?v=20261128j">
+<link rel="stylesheet" href="style.css?v=20261128k">
 <style>
   body{background:#f2f0e8}
   .adm-top{background:var(--ink);color:#fff;padding:16px 0}
@@ -29,7 +29,9 @@
   input,select,textarea{width:100%;min-width:0;border:1px solid var(--line-2);background:#fff;border-radius:8px;padding:9px 11px;font:inherit;font-size:14px;color:var(--ink);outline:none}
   input:focus,select:focus{border-color:var(--ink)}
   .row2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
-  .row2 input,.row2 select{min-width:0}
+  .row2>*{min-width:0}
+  @media (max-width:520px){.row2{grid-template-columns:1fr}}
+  .row2 input,.row2 select{min-width:0;max-width:100%}
   .btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;border:1px solid var(--ink);background:var(--ink);color:#fff;border-radius:9px;padding:11px 16px;font-size:14px;cursor:pointer}
   .btn.ghost{background:#fff;color:var(--ink)}
   .btn.hi{background:var(--hi);color:#111;border-color:#e0d600}
@@ -121,15 +123,12 @@
         <label class="f"><span>金额（元）</span><input id="eAmt" type="number" inputmode="decimal" min="0" step="0.01" placeholder="0.00"></label>
       </div>
       <label class="f"><span>用途</span><input id="eTitle" placeholder="买了什么 / 花在哪"></label>
-      <div class="row2">
-        <label class="f"><span>类别</span>
-          <select id="eCat">
-            <option>班级活动</option><option>班级用品</option><option>打印物料</option>
-            <option>饮水零食</option><option>奖品</option><option>交通</option><option>其他</option>
-          </select>
-        </label>
-        <label class="f"><span>经办人</span><input id="ePayer" placeholder="谁去买的"></label>
-      </div>
+      <label class="f"><span>类别</span>
+        <select id="eCat">
+          <option>班级活动</option><option>班级用品</option><option>打印物料</option>
+          <option>饮水零食</option><option>奖品</option><option>交通</option><option>其他</option>
+        </select>
+      </label>
       <label class="f"><span>付款截图（必传）</span>
         <input id="eShot" type="file" accept="image/*" style="padding:8px;font-size:12.5px">
         <div id="shotPrev" class="shot-prev"></div>
@@ -174,6 +173,6 @@
   </div>
 </div>
 
-<script src="cashier.js?v=20261128j"></script>
+<script src="cashier.js?v=20261128k"></script>
 </body>
 </html>
