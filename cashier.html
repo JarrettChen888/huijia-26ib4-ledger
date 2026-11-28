@@ -7,7 +7,7 @@
 <title>出纳台 · 26IB-4 班费</title>
 <meta name="theme-color" content="#0c0c0c">
 <link rel="icon" href="assets/favicon.png">
-<link rel="stylesheet" href="style.css?v=20261128b">
+<link rel="stylesheet" href="style.css?v=20261128c">
 <style>
   body{background:#f2f0e8}
   .adm-top{background:var(--ink);color:#fff;padding:16px 0}
@@ -57,6 +57,9 @@
   #lock p{font-size:12.5px;color:var(--muted);margin:0 0 22px}
   .hide{display:none!important}
   .empty2{padding:20px 0;color:var(--muted);font-size:12.5px;text-align:center}
+  .shot-prev{margin-top:8px;font-size:11.5px;color:var(--muted)}
+  .shot-prev img{width:72px;height:72px;object-fit:cover;border-radius:8px;border:1px solid var(--line-2);display:block}
+  .item .thumb{width:34px;height:34px;object-fit:cover;border-radius:6px;border:1px solid var(--line-2);flex:none}
   .note{font-size:11px;color:var(--muted);line-height:1.6;margin:10px 0 0}
   .kbd{font-family:ui-monospace,Menlo,monospace;font-size:11px;background:#f0ede3;border:1px solid var(--line);border-radius:4px;padding:1px 5px}
   .stat3{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;text-align:left}
@@ -120,7 +123,11 @@
         </label>
         <label class="f"><span>经办人</span><input id="ePayer" placeholder="谁去买的"></label>
       </div>
-      <label class="f"><span>备注 / 凭证</span><input id="eNote" placeholder="小票放哪了、和谁一起"></label>
+      <label class="f"><span>付款截图（必传）</span>
+        <input id="eShot" type="file" accept="image/*" style="padding:8px;font-size:12.5px">
+        <div id="shotPrev" class="shot-prev"></div>
+      </label>
+      <label class="f"><span>备注</span><input id="eNote" placeholder="和谁一起买的、在哪买的"></label>
       <button class="btn" id="addExp" type="button" style="width:100%">加入待提交</button>
     </section>
 
@@ -153,6 +160,6 @@
   </div>
 </div>
 
-<script src="cashier.js?v=20261128b"></script>
+<script src="cashier.js?v=20261128c"></script>
 </body>
 </html>
