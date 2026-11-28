@@ -1,14 +1,1 @@
-{
-  "updated": "2026-11-28T08:44:56.220Z",
-  "items": [
-    {
-      "id": "ptest1",
-      "type": "payment",
-      "date": "2026-11-28",
-      "studentId": "s01",
-      "studentName": "孔浩之",
-      "paidAmount": 100,
-      "createdAt": "2026-11-28T08:43:47.275Z"
-    }
-  ]
-}
+{"updated": "2026-11-28T16:45:13+08:00", "items": []}
