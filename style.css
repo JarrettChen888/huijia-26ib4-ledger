@@ -28,22 +28,24 @@ button{font:inherit;color:inherit}
 .wrap{max-width:var(--maxw);margin:0 auto;padding:0 18px}
 .num{font-variant-numeric:tabular-nums;font-feature-settings:"tnum" 1}
 
-/* 封面 */
-.hero{background:var(--ink);color:#fff;padding:36px 0 34px;position:relative;overflow:hidden}
+/* 封面：班级海报 */
+.hero{background:var(--ink);color:#fff;padding:34px 0 34px;position:relative;overflow:hidden;text-align:center}
 .hero:before{content:"";position:absolute;inset:0;background:
-  radial-gradient(110% 80% at 100% 0%,rgba(255,241,0,.16),transparent 55%),
-  radial-gradient(70% 60% at 0% 100%,rgba(255,255,255,.05),transparent 60%);
+  radial-gradient(90% 70% at 50% 0%,rgba(255,241,0,.17),transparent 62%),
+  radial-gradient(60% 50% at 50% 100%,rgba(255,255,255,.05),transparent 65%);
   pointer-events:none}
 .hero .wrap{position:relative}
 
-/* 校名：一行、很小 */
-.school{display:flex;align-items:center;gap:9px;padding-bottom:18px;border-bottom:1px solid rgba(255,255,255,.12)}
-.school span{font-size:12px;letter-spacing:.07em;color:rgba(255,255,255,.7)}
-.school em{font-style:normal;font-size:9px;letter-spacing:.24em;color:rgba(255,255,255,.3);margin-left:auto}
+.school{margin:0 0 28px;font-size:11px;letter-spacing:.2em;color:rgba(255,255,255,.44)}
+.school em{display:block;font-style:normal;font-size:7.5px;letter-spacing:.34em;margin-top:7px;color:rgba(255,255,255,.2)}
 
-/* 班级：主角 */
-.mark{display:flex;align-items:flex-end;gap:12px;margin-top:24px}
-.cls{margin:0;font-size:clamp(54px,15.5vw,104px);line-height:.86;font-weight:600;letter-spacing:-.05em;color:#fff}
+.praise{display:flex;align-items:center;justify-content:center;gap:11px;margin:0;
+  font-size:10.5px;letter-spacing:.24em;color:rgba(255,255,255,.5);white-space:nowrap}
+.praise:before,.praise:after{content:"";height:1px;width:min(54px,11vw);background:rgba(255,255,255,.16);flex:none}
+.praise.top{margin-bottom:16px}
+.praise.bot{margin-top:16px}
+
+.cls{margin:0;font-size:clamp(56px,16.5vw,112px);line-height:.88;font-weight:600;letter-spacing:-.05em;color:#fff}
 @supports ((-webkit-background-clip:text) or (background-clip:text)){
   .cls{
     background:linear-gradient(96deg,#fff 0%,#fff 40%,var(--hi) 50%,#fff 60%,#fff 100%);
@@ -54,29 +56,34 @@ button{font:inherit;color:inherit}
   }
   @keyframes sheen{0%{background-position:135% 0}60%,100%{background-position:-45% 0}}
 }
-.badge{align-self:center;font-size:11.5px;letter-spacing:.12em;color:#111;background:var(--hi);border-radius:99px;padding:3px 10px;margin-bottom:8px;white-space:nowrap}
-.cls-sub{margin:14px 0 0;font-size:11.5px;letter-spacing:.1em;color:rgba(255,255,255,.42)}
+.cls-sub{margin:14px 0 0;font-size:11.5px;letter-spacing:.2em;color:rgba(255,255,255,.5)}
 
-.kicker{margin:30px 0 6px;font-size:11px;letter-spacing:.26em;color:rgba(255,255,255,.45);text-transform:uppercase}
-.balance{display:flex;align-items:baseline;gap:6px;line-height:1}
-.balance .cur{font-size:clamp(28px,6.5vw,42px);font-weight:400;color:var(--hi)}
-.balance .int{font-size:clamp(48px,13vw,84px);font-weight:500;letter-spacing:-.035em}
-.balance .dec{font-size:clamp(20px,4.6vw,28px);font-weight:400;color:rgba(255,255,255,.5);letter-spacing:-.01em}
-.sub{margin-top:16px;display:flex;flex-wrap:wrap;gap:8px 20px;font-size:12.5px;color:rgba(255,255,255,.62)}
+.kicker{margin:32px 0 8px;font-size:10.5px;letter-spacing:.3em;color:rgba(255,255,255,.42)}
+.balance{display:flex;align-items:baseline;gap:5px;line-height:1;justify-content:center}
+.balance .cur{font-size:clamp(26px,6vw,38px);font-weight:400;color:var(--hi)}
+.balance .int{font-size:clamp(46px,12.4vw,80px);font-weight:500;letter-spacing:-.035em}
+.balance .dec{font-size:clamp(18px,4.4vw,26px);font-weight:400;color:rgba(255,255,255,.5);letter-spacing:-.01em}
+.sub{margin-top:16px;display:flex;flex-wrap:wrap;gap:8px 18px;font-size:12px;color:rgba(255,255,255,.6);justify-content:center}
 .sub b{color:#fff;font-weight:500}
-.pending{display:none;margin-top:14px;font-size:11.5px;color:#111;background:var(--hi);border-radius:99px;padding:4px 11px;width:fit-content;letter-spacing:.01em}
+.pending{display:none;margin:14px auto 0;font-size:11px;color:#111;background:var(--hi);border-radius:99px;padding:4px 11px;width:fit-content}
 .pending:not([hidden]){display:inline-block}
 .pending b{font-weight:600}
 
 /* 全班 31 人：一人一格 */
-.people{display:grid;grid-template-columns:repeat(var(--n,31),1fr);gap:3px;margin-top:24px;height:20px}
+.people{display:grid;grid-template-columns:repeat(var(--n,31),1fr);gap:3px;margin:26px 0 0;height:18px}
 .people i{background:rgba(255,255,255,.15);border-radius:2px;transform-origin:bottom;
   animation:rise .55s cubic-bezier(.2,.8,.3,1) both}
 .people i.on{background:var(--hi)}
 @keyframes rise{from{transform:scaleY(.12);opacity:0}to{transform:scaleY(1);opacity:1}}
 
-.prog-meta{display:flex;justify-content:space-between;margin-top:10px;font-size:11.5px;color:rgba(255,255,255,.5)}
+.prog-meta{display:flex;justify-content:center;gap:8px;margin-top:11px;font-size:11px;color:rgba(255,255,255,.45)}
 .prog-meta b{color:var(--hi);font-weight:500}
+.prog-meta span+span:before{content:"·";margin-right:8px;opacity:.6}
+
+@media (max-width:420px){
+  .praise{font-size:9.5px;letter-spacing:.16em}
+  .praise:before,.praise:after{width:26px}
+}
 
 /* 区块 */
 .sec{padding:38px 0 0}
@@ -103,6 +110,9 @@ button{font:inherit;color:inherit}
 .row .t{font-size:14.5px;line-height:1.45}
 .row .t small{display:block;font-size:11.5px;color:var(--muted);margin-top:3px;letter-spacing:.02em}
 .row .a{font-size:15px;font-weight:500;text-align:right;white-space:nowrap}
+.rcpt{display:inline-block;margin-top:8px;line-height:0;border-radius:7px;overflow:hidden;border:1px solid var(--line-2);transition:border-color .15s}
+.rcpt:hover{border-color:var(--ink)}
+.rcpt img{width:58px;height:58px;object-fit:cover;display:block}
 .row.pend{opacity:.64}
 .row.pend .t .tag{display:inline-block;margin-left:7px;font-size:10px;line-height:1.5;border:1px dashed var(--line-2);border-radius:3px;padding:0 4px;color:var(--muted);vertical-align:1px}
 .row .a.in{color:var(--paid)}
