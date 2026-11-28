@@ -126,16 +126,18 @@
   function renderPending() {
     var host = $('#pendList');
     $('#pendSub').textContent = localNew.length + ' 笔待提交';
-    $('#submit').disabled = !localNew.length;
     if (!localNew.length) {
       host.innerHTML = '<div class="empty2">还没有要提交的记录</div>';
       return;
     }
     host.innerHTML = localNew.map(function (it) {
       var isPay = it.type === 'payment';
-      var thumb = (it.receiptData || it.receipt)
-        ? '<img class="thumb" src="' + (it.receiptData || it.receipt) + '" alt="">'
-        : '<span style="font-size:10.5px;color:#b3302a;flex:none">无图</span>';
+      var thumb = '';
+      if (!isPay) {
+        thumb = (it.receiptData || it.receipt)
+          ? '<img class="thumb" src="' + (it.receiptData || it.receipt) + '" alt="">'
+          : '<span class="noimg">无图</span>';
+      }
       return '<div class="item" data-id="' + it.id + '">' + thumb +
         '<span class="i-n">' + esc(isPay ? (it.studentName + ' 班费') : it.title) +
         '<small>' + esc(isPay ? ('收款 · ' + it.date) : ((it.category || '') + ' · ' + it.date)) + '</small></span>' +
@@ -221,7 +223,6 @@
     $('#tabPay').addEventListener('click', function () { switchTab('pay'); });
 
     $('#submit').addEventListener('click', submit);
-    $('#openConnect').addEventListener('click', openConnect);
     $('#closeConnect').addEventListener('click', function () { $('#connect').classList.add('hide'); });
     $('#connect').addEventListener('click', function (ev) {
       if (ev.target === $('#connect')) $('#connect').classList.add('hide');
@@ -235,7 +236,8 @@
     });
   }
 
-  function openConnect() {
+  function openConnect(hint) {
+    $('#sheetErr').textContent = hint || '';
     $('#connect').classList.remove('hide');
     setTimeout(function () { $('#token').focus(); }, 50);
   }
@@ -266,10 +268,13 @@
     });
   }
 
+  var submitting = false;
+
   function submit() {
-    if (!localNew.length) { setMsg('没有待提交的记录', 'err'); return; }
+    if (submitting) return;
+    if (!localNew.length) { setMsg('还没有要提交的记录', 'err'); return; }
     var tok = (($('#token') && $('#token').value) || localStorage.getItem(TOK_KEY) || '').trim();
-    if (!tok) { openConnect(); setMsg('先连一次 GitHub（设置里填 Token）', 'err'); return; }
+    if (!tok) { openConnect('第一次用：填一次 Token，只存这台手机'); setMsg('先填一次 Token', 'err'); return; }
     localStorage.setItem(TOK_KEY, tok);
 
     var repo = ledger.meta.repo;
@@ -279,7 +284,7 @@
       Accept: 'application/vnd.github+json',
       'Content-Type': 'application/json'
     };
-    $('#submit').disabled = true;
+    submitting = true;
     setMsg('正在上传截图…');
 
     function attempt(isRetry) {
@@ -341,7 +346,9 @@
       setMsg('已提交 · 记账人确认后入账', 'ok');
     }).catch(function (err) {
       setMsg('提交失败：' + err.message, 'err');
+      openConnect('上一次没提交成功：' + err.message);
     }).then(function () {
+      submitting = false;
       renderPending();
     });
   }
