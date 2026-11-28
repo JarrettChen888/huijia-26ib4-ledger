@@ -71,7 +71,7 @@
     $('#sIn').textContent = '¥' + num(income);
     $('#sOut').textContent = '¥' + num(spent);
     $('#sBal').textContent = '¥' + num(income - spent);
-    $('#whoIs').textContent = (ledger.meta.cashier || '出纳') + ' · ' + (ledger.meta.class || '');
+    $('#whoIs').textContent = '出纳 ' + (ledger.meta.cashier || '') + ' · ' + (ledger.meta.class || '');
     var n = (remote.items || []).length;
     $('#inboxNote').textContent = n
       ? '已提交 ' + n + ' 笔，等记账人确认后进正式账本'

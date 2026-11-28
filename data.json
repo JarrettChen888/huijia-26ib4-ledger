@@ -7,7 +7,7 @@
     "term": "2026–2027 学年 · 第一学期",
     "perCapita": 100,
     "treasurer": "陈锐豪",
-    "updated": "2026-11-28T14:45:47+08:00",
+    "updated": "2026-11-28T14:46:27+08:00",
     "privacy": "full",
     "repo": "JarrettChen888/huijia-26ib4-ledger",
     "adminPasswordHash": "dc975a2e7870c49eef8bd529ba86f81ce6bd345b0918ceb08bf626003a67109d",
@@ -19,13 +19,13 @@
       "学期末结余按人头退还，或经全班同意后转入下学期班费。",
       "本页仅限本班同学使用，请勿转发到班级群以外的地方。"
     ],
-    "cashier": "出纳",
+    "cashier": "王浩涵",
     "cashierPasswordHash": "aa6166442559cfb8c9f87bffde19a23b8be7e508ecb8df32fafa0072f7b8e56e",
     "roles": {
       "ledger": "记账人：登记、确认、发布，管全部账目",
       "cashier": "出纳：收钱、花钱、提交凭证，改不了历史账"
     },
-    "teacher": "辅导员",
+    "teacher": "赵建芳",
     "teacherPasswordHash": "6e5a4143699d1fe14cddeb7445343bceab813c9afd1db490cde630680136da49"
   },
   "students": [
