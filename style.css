@@ -54,15 +54,18 @@ button{font:inherit;color:inherit}
 .orbit{position:relative;width:100%;max-width:min(90vw,410px);aspect-ratio:1/1;margin:0 auto;
   display:grid;place-items:center}
 .ring{position:absolute;inset:0;width:100%;height:100%;overflow:visible;will-change:transform}
-.ring text{fill:rgba(255,255,255,.52);font-size:14px;letter-spacing:.06em}
+.ring text{letter-spacing:.06em}
+.r1 text{fill:rgba(255,255,255,.55);font-size:13px}
+.r2 text{fill:rgba(255,255,255,.33);font-size:10.5px}
+.r3 text{fill:rgba(255,255,255,.18);font-size:8.5px;letter-spacing:.1em}
 .r1{animation:spin 52s linear infinite}
 .r2{animation:spin 78s linear infinite reverse}
-.r2 text{fill:rgba(255,255,255,.22);font-size:11px;letter-spacing:.12em}
+.r3{animation:spin 112s linear infinite}
 @keyframes spin{to{transform:rotate(360deg)}}
-@media (prefers-reduced-motion:reduce){.r1,.r2{animation:none}}
+@media (prefers-reduced-motion:reduce){.r1,.r2,.r3{animation:none}}
 .orbit .cls{position:relative;z-index:2;text-align:center}
 
-.cls{margin:0;font-size:clamp(54px,15vw,92px);line-height:.88;font-weight:600;letter-spacing:-.05em;color:#fff}
+.cls{margin:0;font-size:clamp(56px,16vw,88px);line-height:.88;font-weight:600;letter-spacing:-.05em;color:#fff}
 @supports ((-webkit-background-clip:text) or (background-clip:text)){
   .cls{
     background:linear-gradient(96deg,#fff 0%,#fff 40%,var(--hi) 50%,#fff 60%,#fff 100%);
