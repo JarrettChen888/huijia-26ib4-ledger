@@ -346,10 +346,14 @@
     setTimeout(function () { $('#token').focus(); }, 50);
   }
 
-  function save() {
+  function save(force) {
     if (saving) { again = true; return; }
     var tok = currentToken();
-    if (!tok) { setMsg('点右下角「设置」连接一次', 'err'); return; }
+    if (!tok) {
+      setMsg('还没连 GitHub，这次没同步上去', 'err');
+      if (force) openConnect();
+      return;
+    }
     localStorage.setItem(TOK_KEY, tok);
     if (!data.meta.repo || !server) return;
 
@@ -406,7 +410,7 @@
     renderAll();
     saveDraft();
     setMsg('已入账，同步中…');
-    save();
+    save(true);
   }
 
   function rejectItem(id) {
@@ -415,7 +419,7 @@
     renderAll();
     saveDraft();
     setMsg('已退回，同步中…');
-    save();
+    save(true);
   }
 
   /* ---------- 导入导出 ---------- */
@@ -516,7 +520,8 @@
       localStorage.setItem(TOK_KEY, v);
       $('#connect').classList.add('hide');
       setMsg('已连接，正在同步…', 'ok');
-      save();
+      $('#sheetErr').textContent = '';
+      save(true);
     });
 
     $('#download').addEventListener('click', download);
