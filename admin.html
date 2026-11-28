@@ -1,0 +1,197 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<title>记账台 · 26IB-4 班费账本</title>
+<meta name="theme-color" content="#0c0c0c">
+<link rel="icon" href="assets/favicon.png">
+<link rel="stylesheet" href="style.css">
+<style>
+  body{background:#f2f0e8}
+  .adm-top{background:var(--ink);color:#fff;padding:18px 0}
+  .adm-top .wrap{display:flex;align-items:center;gap:12px}
+  .adm-top img{width:34px;height:34px;filter:invert(1)}
+  .adm-top b{font-size:15px;font-weight:600;letter-spacing:.02em}
+  .adm-top a{margin-left:auto;font-size:12px;color:rgba(255,255,255,.7);text-decoration:none;border-bottom:1px solid rgba(255,255,255,.3)}
+  main{padding-bottom:120px}
+  .card{background:#fff;border:1px solid var(--line);border-radius:var(--r);padding:18px;margin-top:18px}
+  .card h3{margin:0 0 12px;font-size:14px;font-weight:600;display:flex;align-items:center;gap:8px}
+  .card h3:before{content:"";width:8px;height:8px;background:var(--hi);border:1px solid #dfd300}
+  .card h3 .sub{margin-left:auto;font-size:11.5px;color:var(--muted);font-weight:400}
+  .grid2{display:grid;grid-template-columns:1fr;gap:10px}
+  .kpis{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}
+  @media(min-width:660px){.kpis{grid-template-columns:repeat(4,1fr)}}
+  .card input[readonly]{background:#f7f5ee;color:var(--ink-2)}
+  @media(max-width:560px){
+    .tbl input{padding:7px 6px;font-size:12.5px;border-radius:6px}
+    .tbl td{padding:6px 3px}
+    .tbl th{padding:0 3px 6px;font-size:10.5px}
+    .tbl .x{padding:2px 3px}
+  }
+  @media(min-width:720px){.grid2{grid-template-columns:1fr 1fr}}
+  label.f{display:block;font-size:11.5px;color:var(--muted);letter-spacing:.04em}
+  label.f span{display:block;margin-bottom:4px}
+  input,select,textarea{width:100%;border:1px solid var(--line-2);background:#fff;border-radius:8px;padding:8px 10px;font:inherit;font-size:14px;color:var(--ink);outline:none}
+  input:focus,select:focus,textarea:focus{border-color:var(--ink)}
+  .btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;border:1px solid var(--ink);background:var(--ink);color:#fff;border-radius:8px;padding:9px 16px;font-size:13.5px;cursor:pointer;text-decoration:none}
+  .btn:hover{opacity:.88}
+  .btn.ghost{background:transparent;color:var(--ink)}
+  .btn.hi{background:var(--hi);color:#111;border-color:#e0d600}
+  .btn.sm{padding:5px 10px;font-size:12px;border-radius:7px}
+  .btn:disabled{opacity:.45;cursor:not-allowed}
+  .tbl{width:100%;border-collapse:collapse;font-size:13px}
+  .tbl th{text-align:left;font-weight:500;color:var(--muted);font-size:11px;letter-spacing:.05em;padding:0 6px 7px;border-bottom:1px solid var(--line)}
+  .tbl td{padding:6px 6px;border-bottom:1px solid var(--line);vertical-align:middle}
+  .tbl input{padding:6px 8px;font-size:13px;border-radius:6px}
+  .tbl .num{text-align:right}
+  .tbl tr.done td{background:#fbfff5}
+  .tbl .x{border:0;background:transparent;color:var(--muted);cursor:pointer;font-size:15px;line-height:1;padding:4px 6px;border-radius:5px}
+  .tbl .x:hover{background:#f6e3e0;color:var(--due)}
+  .pill{display:inline-block;font-size:10.5px;padding:1px 6px;border-radius:99px;border:1px solid var(--line-2);color:var(--muted)}
+  .pill.ok{border-color:#b9dcc4;color:var(--paid);background:#f2fbf5}
+  .bar-fixed{position:fixed;left:0;right:0;bottom:0;background:rgba(242,240,232,.95);backdrop-filter:blur(8px);border-top:1px solid var(--line-2);padding:12px 0;z-index:9}
+  .bar-fixed .wrap{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+  .msg{margin-left:auto;font-size:12px;color:var(--muted)}
+  .msg.err{color:var(--due)} .msg.ok{color:var(--paid)}
+  .banner{background:var(--hi);color:#111;font-size:12.5px;padding:9px 12px;border-radius:8px;margin-top:14px;display:none}
+  .banner.on{display:block}
+  #lock{max-width:360px;margin:12vh auto;text-align:center}
+  #lock img{width:64px;margin:0 auto 14px}
+  #lock h1{font-size:19px;font-weight:600;margin:0 0 4px}
+  #lock p{font-size:12.5px;color:var(--muted);margin:0 0 22px}
+  .hide{display:none!important}
+  .note{font-size:11.5px;color:var(--muted);line-height:1.6;margin:8px 0 0}
+  .kbd{font-family:ui-monospace,Menlo,monospace;font-size:11.5px;background:#f0ede3;border:1px solid var(--line);border-radius:4px;padding:1px 5px}
+</style>
+</head>
+<body>
+
+<div class="adm-top">
+  <div class="wrap">
+    <img src="assets/crest-420.png" alt="">
+    <b>记账台 · <span id="clsName">26IB-4</span></b>
+    <a href="index.html">← 返回账本</a>
+  </div>
+</div>
+
+<main class="wrap">
+
+  <!-- 密码 -->
+  <section id="lock">
+    <img src="assets/crest-420.png" alt="">
+    <h1>班费记账台</h1>
+    <p>只有记账人需要进来，同学看账本就行</p>
+    <form id="lockForm">
+      <input id="pw" type="password" placeholder="输入记账密码" autocomplete="current-password" style="text-align:center">
+      <button class="btn" style="width:100%;margin-top:10px">进入记账台</button>
+    </form>
+    <p style="margin-top:14px">忘记密码？改 <span class="kbd">data.json</span> 里的 <span class="kbd">adminPasswordHash</span></p>
+  </section>
+
+  <!-- 编辑器 -->
+  <div id="app" class="hide">
+
+    <div class="banner" id="draftBanner">
+      有还没发布的修改 · 点右下角 <b>发布到公网</b> 让全班看到
+    </div>
+
+    <section class="card">
+      <h3>本期概况 <span class="sub" id="stamp">—</span></h3>
+      <div class="kpis">
+        <div><label class="f"><span>已收</span><input id="sumIn" readonly></label></div>
+        <div><label class="f"><span>已支</span><input id="sumOut" readonly></label></div>
+        <div><label class="f"><span>结余</span><input id="sumBal" readonly></label></div>
+        <div><label class="f"><span>已缴人数</span><input id="sumPaid" readonly></label></div>
+      </div>
+    </section>
+
+    <section class="card">
+      <h3>缴纳名单 <span class="sub" id="rosterSub">—</span></h3>
+      <table class="tbl">
+        <thead>
+          <tr>
+            <th style="width:28%">姓名</th>
+            <th style="width:16%">应缴</th>
+            <th style="width:16%">实缴</th>
+            <th style="width:31%">缴费日期</th>
+            <th style="width:9%"></th>
+          </tr>
+        </thead>
+        <tbody id="stuBody"></tbody>
+      </table>
+      <div style="display:flex;gap:8px;margin-top:12px;flex-wrap:wrap">
+        <button class="btn ghost sm" id="addStu" type="button">+ 加一个同学</button>
+        <button class="btn ghost sm" id="markAll" type="button">全员标记已缴</button>
+      </div>
+    </section>
+
+    <section class="card">
+      <h3>支出记录 <span class="sub" id="expSub">—</span></h3>
+      <table class="tbl">
+        <thead>
+          <tr>
+            <th style="width:16%">日期</th>
+            <th style="width:26%">用途</th>
+            <th style="width:14%">金额</th>
+            <th style="width:18%">类别</th>
+            <th style="width:18%">经办</th>
+            <th style="width:8%"></th>
+          </tr>
+        </thead>
+        <tbody id="expBody"></tbody>
+      </table>
+      <div class="note">备注、凭证链接可以在「编辑」里补；金额只填数字。</div>
+      <div style="display:flex;gap:8px;margin-top:12px">
+        <button class="btn ghost sm" id="addExp" type="button">+ 记一笔支出</button>
+      </div>
+    </section>
+
+    <section class="card">
+      <h3>账本设置</h3>
+      <div class="grid2">
+        <label class="f"><span>班级</span><input id="setClass"></label>
+        <label class="f"><span>学年 / 学期</span><input id="setTerm"></label>
+        <label class="f"><span>记账人</span><input id="setTreasurer"></label>
+        <label class="f"><span>每人应缴（元）</span><input id="setPer" type="number" min="0" step="10"></label>
+        <label class="f"><span>姓名公开展示</span>
+          <select id="setPrivacy">
+            <option value="full">显示全名</option>
+            <option value="masked">打码（孔*之）</option>
+          </select>
+        </label>
+        <label class="f"><span>修改密码</span><input id="setPw" type="text" placeholder="留空不改"></label>
+      </div>
+    </section>
+
+    <section class="card">
+      <h3>发布</h3>
+      <label class="f"><span>GitHub Token（只存在这台设备上，不会上传）</span>
+        <input id="token" type="password" placeholder="ghp_… 或 github_pat_…" autocomplete="off">
+      </label>
+      <div style="display:flex;gap:8px;margin-top:12px;flex-wrap:wrap">
+        <button class="btn hi" id="publish" type="button">发布到公网</button>
+        <button class="btn ghost sm" id="download" type="button">下载 data.json</button>
+        <label class="btn ghost sm" style="cursor:pointer">导入 data.json
+          <input id="upload" type="file" accept="application/json,.json" hidden>
+        </label>
+        <button class="btn ghost sm" id="reset" type="button">丢弃修改</button>
+      </div>
+      <p class="note">第一次发布需要一个 GitHub Token：GitHub → Settings → Developer settings → Personal access tokens → Fine-grained tokens，只勾 <b>本仓库</b> 的 <b>Contents: Read and write</b>。填一次就记住。</p>
+    </section>
+
+  </div>
+</main>
+
+<div class="bar-fixed hide" id="bar">
+  <div class="wrap">
+    <button class="btn" id="quickSave" type="button">保存到此设备</button>
+    <button class="btn hi" id="quickPub" type="button">发布到公网</button>
+    <span class="msg" id="msg">修改只在这台设备上，发布后才对全班可见</span>
+  </div>
+</div>
+
+<script src="admin.js"></script>
+</body>
+</html>

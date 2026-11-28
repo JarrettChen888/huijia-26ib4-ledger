@@ -1,0 +1,116 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<title>26IB-4 班费账本 · 北京市私立汇佳学校</title>
+<meta name="description" content="北京市私立汇佳学校 26IB-4 班费收支公开账本：收入、支出、余额与缴纳名单实时同步。">
+<meta name="theme-color" content="#0c0c0c">
+<meta property="og:title" content="26IB-4 班费账本">
+<meta property="og:description" content="北京市私立汇佳学校 26IB-4 · 班费收支公开账本">
+<meta property="og:type" content="website">
+<link rel="icon" href="assets/favicon.png">
+<link rel="apple-touch-icon" href="assets/favicon.png">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<header class="topbar">
+  <div class="wrap">
+    <span><i class="dot"></i>HUIJIA · CLASS LEDGER</span>
+    <span id="termLabel">2026–2027 学年</span>
+  </div>
+</header>
+
+<section class="hero">
+  <div class="wrap">
+    <div class="brandline">
+      <img class="crest" src="assets/crest-420.png" alt="北京市私立汇佳学校校徽">
+      <div>
+        <div class="cn">北京市私立汇佳学校</div>
+        <div class="en">BEIJING HUIJIA PRIVATE SCHOOL</div>
+      </div>
+      <div class="cls"><b id="clsName">26IB-4</b><i>班费账本</i></div>
+    </div>
+
+    <div class="kicker">本期结余 / BALANCE</div>
+    <div class="balance num">
+      <span class="cur">¥</span><span class="int" id="balInt">—</span><span class="dec" id="balDec">.00</span>
+    </div>
+    <div class="sub">
+      <span>已收 <b id="sumIn" class="num">—</b></span>
+      <span>已支 <b id="sumOut" class="num">—</b></span>
+      <span>应收 <b id="sumDue" class="num">—</b></span>
+    </div>
+    <div class="prog"><i id="progBar" style="width:0%"></i></div>
+    <div class="prog-meta">
+      <span><b id="paidCount">—</b> / <span id="totalCount">—</span> 人已缴纳</span>
+      <span id="updatedAt">—</span>
+    </div>
+  </div>
+</section>
+
+<main class="wrap">
+  <section class="sec">
+    <div class="sec-head">
+      <h2>收支流水</h2>
+      <span class="meta" id="flowMeta">—</span>
+    </div>
+    <div class="tools" role="group" aria-label="筛选流水">
+      <button class="chip" type="button" data-f="all" aria-pressed="true">全部<span class="n" id="nAll"></span></button>
+      <button class="chip" type="button" data-f="in" aria-pressed="false">收入<span class="n" id="nIn"></span></button>
+      <button class="chip" type="button" data-f="out" aria-pressed="false">支出<span class="n" id="nOut"></span></button>
+    </div>
+    <div class="rows" id="flow" aria-live="polite"></div>
+  </section>
+
+  <section class="sec">
+    <div class="sec-head">
+      <h2>支出构成</h2>
+      <span class="meta" id="catMeta">—</span>
+    </div>
+    <div class="bars" id="bars"></div>
+  </section>
+
+  <section class="sec">
+    <div class="sec-head">
+      <h2>缴纳名单</h2>
+      <span class="meta" id="rosterMeta">—</span>
+    </div>
+    <div class="tools">
+      <button class="chip" type="button" data-r="all" aria-pressed="true">全部</button>
+      <button class="chip" type="button" data-r="unpaid" aria-pressed="false">未缴</button>
+      <label class="search">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
+        <input id="q" type="search" placeholder="找同学" aria-label="搜索同学姓名">
+      </label>
+    </div>
+    <div class="roster" id="roster"></div>
+  </section>
+
+  <section class="sec">
+    <div class="sec-head">
+      <h2>班费公约</h2>
+      <span class="meta">共同约定</span>
+    </div>
+    <div class="notes"><ol id="rules"></ol></div>
+  </section>
+</main>
+
+<footer class="foot">
+  <img class="photo" src="assets/school.jpg" alt="北京市私立汇佳学校校园">
+  <div class="wrap">
+    <img class="wordmark" src="assets/wordmark-light-700.png" alt="北京市私立汇佳学校">
+    <p>26IB-4 班费账本 · 每笔收支对全班公开</p>
+    <p id="footMeta">—</p>
+    <div class="bar2">
+      <span>记账人 <a href="admin.html" id="treasurerLink">—</a> · 欢迎随时核对</span>
+      <span id="footTime">—</span>
+    </div>
+  </div>
+</footer>
+
+<script src="app.js"></script>
+</body>
+</html>

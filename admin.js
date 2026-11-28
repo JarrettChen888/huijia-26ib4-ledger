@@ -1,0 +1,435 @@
+/* 26IB-4 班费账本 — 记账台 */
+(function () {
+  'use strict';
+
+  var $ = function (s, r) { return (r || document).querySelector(s); };
+  var $$ = function (s, r) { return Array.prototype.slice.call((r || document).querySelectorAll(s)); };
+
+  var DRAFT_KEY = 'hj26ib4:ledger:draft';
+  var TOK_KEY = 'hj26ib4:ledger:token';
+  var UNLOCK_KEY = 'hj26ib4:ledger:unlocked';
+
+  var server = null;   // 线上版本
+  var data = null;     // 当前编辑版本
+  var dirty = false;
+
+  function fmt(n) { return (Number(n) || 0).toFixed(2); }
+  function esc(s) {
+    return String(s == null ? '' : s).replace(/[&<>"']/g, function (ch) {
+      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch];
+    });
+  }
+  function setMsg(t, kind) {
+    var el = $('#msg');
+    el.textContent = t;
+    el.className = 'msg' + (kind ? ' ' + kind : '');
+  }
+  function today() {
+    var d = new Date();
+    var p = function (x) { return String(x).padStart(2, '0'); };
+    return d.getFullYear() + '-' + p(d.getMonth() + 1) + '-' + p(d.getDate());
+  }
+  function uid(prefix) {
+    return prefix + Date.now().toString(36).slice(-5) + Math.floor(Math.random() * 900 + 100);
+  }
+
+  /* ---------- 计算 ---------- */
+  function totals(d) {
+    var students = d.students || [], expenses = d.expenses || [];
+    var due = 0, income = 0, paid = 0;
+    students.forEach(function (s) {
+      var du = Number(s.due) || 0, pa = Number(s.paid) || 0;
+      due += du; income += pa;
+      if (du > 0 && pa >= du) paid++;
+    });
+    var spent = expenses.reduce(function (a, e) { return a + (Number(e.amount) || 0); }, 0);
+    return { due: due, income: income, spent: spent, balance: income - spent, paid: paid, n: students.length };
+  }
+
+  function refreshSummary() {
+    var t = totals(data);
+    $('#sumIn').value = '¥' + fmt(t.income);
+    $('#sumOut').value = '¥' + fmt(t.spent);
+    $('#sumBal').value = '¥' + fmt(t.balance);
+    $('#sumPaid').value = t.paid + ' / ' + t.n;
+    $('#rosterSub').textContent = '应缴合计 ¥' + fmt(t.due) + ' · 已缴 ' + t.paid + ' 人';
+    $('#expSub').textContent = '共 ' + (data.expenses || []).length + ' 笔 · 合计 ¥' + fmt(t.spent);
+    $('#clsName').textContent = (data.meta && data.meta.class) || '26IB-4';
+    $('#stamp').textContent = (data.meta && data.meta.updated)
+      ? new Date(data.meta.updated).toLocaleString('zh-CN', { hour12: false })
+      : '—';
+  }
+
+  /* ---------- 渲染 ---------- */
+  function renderStudents() {
+    var body = $('#stuBody');
+    body.innerHTML = (data.students || []).map(function (s) {
+      var ok = (Number(s.paid) || 0) >= (Number(s.due) || 0) && (Number(s.due) || 0) > 0;
+      return '<tr data-id="' + s.id + '" class="' + (ok ? 'done' : '') + '">' +
+        '<td><input data-f="name" value="' + esc(s.name) + '" autocomplete="off"></td>' +
+        '<td><input data-f="due" type="number" inputmode="decimal" min="0" step="10" value="' + (s.due == null ? '' : s.due) + '"></td>' +
+        '<td><input data-f="paid" type="number" inputmode="decimal" min="0" step="10" value="' + (s.paid == null ? '' : s.paid) + '"></td>' +
+        '<td><input data-f="date" type="date" value="' + esc(s.date || '') + '"></td>' +
+        '<td><button class="x" type="button" data-del="' + s.id + '" aria-label="删除 ' + esc(s.name) + '">×</button></td>' +
+        '</tr>';
+    }).join('');
+  }
+
+  function renderExpenses() {
+    var body = $('#expBody');
+    var list = data.expenses || [];
+    if (!list.length) {
+      body.innerHTML = '<tr><td colspan="6" style="padding:22px 6px;color:#79766d;font-size:12.5px">还没有支出记录</td></tr>';
+      return;
+    }
+    body.innerHTML = list.map(function (e) {
+      return '<tr data-id="' + e.id + '">' +
+        '<td><input data-f="date" type="date" value="' + esc(e.date || '') + '"></td>' +
+        '<td><input data-f="title" value="' + esc(e.title || '') + '" placeholder="买了什么" autocomplete="off">' +
+        '<input data-f="note" value="' + esc(e.note || '') + '" placeholder="备注 / 凭证" style="margin-top:4px;font-size:11.5px;padding:4px 8px" autocomplete="off"></td>' +
+        '<td><input class="num" data-f="amount" type="number" inputmode="decimal" min="0" step="0.01" value="' + (e.amount == null ? '' : e.amount) + '"></td>' +
+        '<td><input data-f="category" list="cats" value="' + esc(e.category || '') + '" placeholder="类别" autocomplete="off"></td>' +
+        '<td><input data-f="payer" value="' + esc(e.payer || '') + '" placeholder="经办人" autocomplete="off"></td>' +
+        '<td><button class="x" type="button" data-del="' + e.id + '" aria-label="删除这笔">×</button></td>' +
+        '</tr>';
+    }).join('');
+  }
+
+  function renderSettings() {
+    var m = data.meta || {};
+    $('#setClass').value = m.class || '';
+    $('#setTerm').value = m.term || '';
+    $('#setTreasurer').value = m.treasurer || '';
+    $('#setPer').value = m.perCapita == null ? '' : m.perCapita;
+    $('#setPrivacy').value = m.privacy === 'masked' ? 'masked' : 'full';
+  }
+
+  function renderAll() {
+    renderStudents();
+    renderExpenses();
+    renderSettings();
+    refreshSummary();
+  }
+
+  /* ---------- 脏标记与草稿 ---------- */
+  function markDirty() {
+    dirty = true;
+    $('#draftBanner').classList.add('on');
+    setMsg('有未发布的修改', '');
+    saveDraft();
+  }
+  var saveTimer = null;
+  function saveDraft() {
+    clearTimeout(saveTimer);
+    saveTimer = setTimeout(function () {
+      try {
+        localStorage.setItem(DRAFT_KEY, JSON.stringify({ at: Date.now(), data: data }));
+      } catch (e) { /* 存不下就算了 */ }
+    }, 400);
+  }
+  function clearDraft() {
+    localStorage.removeItem(DRAFT_KEY);
+    $('#draftBanner').classList.remove('on');
+  }
+
+  /* ---------- 事件 ---------- */
+  function bindTable(bodyId, listKey) {
+    var body = $('#' + bodyId);
+    body.addEventListener('input', function (ev) {
+      var input = ev.target.closest('input[data-f]');
+      if (!input) return;
+      var tr = input.closest('tr');
+      var id = tr.dataset.id;
+      var item = (data[listKey] || []).filter(function (x) { return x.id === id; })[0];
+      if (!item) return;
+      var f = input.dataset.f;
+      item[f] = (f === 'due' || f === 'paid' || f === 'amount')
+        ? (input.value === '' ? '' : Number(input.value))
+        : input.value;
+      if (listKey === 'students') {
+        var ok = (Number(item.paid) || 0) >= (Number(item.due) || 0) && (Number(item.due) || 0) > 0;
+        tr.classList.toggle('done', ok);
+      }
+      refreshSummary();
+      markDirty();
+    });
+    body.addEventListener('click', function (ev) {
+      var btn = ev.target.closest('[data-del]');
+      if (!btn) return;
+      var id = btn.dataset.del;
+      var item = (data[listKey] || []).filter(function (x) { return x.id === id; })[0];
+      if (!item) return;
+      var name = item.name || item.title || '这一条';
+      if (!confirm('删掉「' + name + '」？')) return;
+      data[listKey] = data[listKey].filter(function (x) { return x.id !== id; });
+      (listKey === 'students' ? renderStudents : renderExpenses)();
+      refreshSummary();
+      markDirty();
+    });
+  }
+
+  function bindSettings() {
+    var map = [
+      ['#setClass', 'class'], ['#setTerm', 'term'], ['#setTreasurer', 'treasurer'],
+      ['#setPer', 'perCapita'], ['#setPrivacy', 'privacy']
+    ];
+    map.forEach(function (pair) {
+      var el = $(pair[0]);
+      el.addEventListener('input', function () {
+        data.meta[pair[1]] = (pair[1] === 'perCapita')
+          ? (el.value === '' ? '' : Number(el.value))
+          : el.value;
+        refreshSummary();
+        markDirty();
+      });
+    });
+    $('#setPw').addEventListener('change', function () {
+      var v = $('#setPw').value.trim();
+      if (!v) return;
+      if (v.length < 4) { alert('密码至少 4 位'); return; }
+      sha256(v).then(function (h) {
+        data.meta.adminPasswordHash = h;
+        $('#setPw').value = '';
+        setMsg('密码已改，发布后生效', 'ok');
+        markDirty();
+      });
+    });
+  }
+
+  /* ---------- 加/删 ---------- */
+  function addStudent() {
+    var n = (data.students || []).length + 1;
+    data.students.push({
+      id: uid('s'), name: '新同学', gender: '', due: Number(data.meta.perCapita) || 100,
+      paid: 0, date: '', method: '微信', note: ''
+    });
+    renderStudents();
+    refreshSummary();
+    markDirty();
+    var last = $('#stuBody').lastElementChild;
+    if (last) last.querySelector('input[data-f="name"]').select();
+  }
+
+  function addExpense() {
+    data.expenses = data.expenses || [];
+    data.expenses.unshift({
+      id: uid('e'), date: today(), title: '', amount: '', category: '班级活动',
+      payer: data.meta.treasurer || '', note: ''
+    });
+    renderExpenses();
+    refreshSummary();
+    markDirty();
+    var first = $('#expBody').firstElementChild;
+    if (first) first.querySelector('input[data-f="title"]').focus();
+  }
+
+  function markAllPaid() {
+    if (!confirm('把全班都标成已缴（实缴 = 应缴）？')) return;
+    var d = today();
+    (data.students || []).forEach(function (s) {
+      s.paid = Number(s.due) || 0;
+      s.date = s.date || d;
+    });
+    data.students.forEach(function (s) { s.date = s.date || d; });
+    renderAll();
+    markDirty();
+  }
+
+  /* ---------- 加密 / 编码 ---------- */
+  function sha256(str) {
+    if (!(window.crypto && crypto.subtle)) return Promise.reject(new Error('这个浏览器不支持加密校验'));
+    var buf = new TextEncoder().encode(str);
+    return crypto.subtle.digest('SHA-256', buf).then(function (h) {
+      return Array.prototype.map.call(new Uint8Array(h), function (b) {
+        return b.toString(16).padStart(2, '0');
+      }).join('');
+    });
+  }
+  function b64utf8(str) {
+    var bytes = new TextEncoder().encode(str);
+    var bin = '';
+    for (var i = 0; i < bytes.length; i += 4096) {
+      bin += String.fromCharCode.apply(null, bytes.subarray(i, i + 4096));
+    }
+    return btoa(bin);
+  }
+
+  /* ---------- 发布 ---------- */
+  function publish() {
+    var token = ($('#token').value || localStorage.getItem(TOK_KEY) || '').trim();
+    if (!token) {
+      setMsg('先填 GitHub Token', 'err');
+      $('#token').focus();
+      return Promise.resolve();
+    }
+    localStorage.setItem(TOK_KEY, token);
+
+    data.meta.updated = new Date().toISOString().replace(/\.\d+Z$/, '+00:00');
+    var repo = data.meta.repo;
+    if (!repo) { setMsg('data.json 里缺少 meta.repo', 'err'); return Promise.resolve(); }
+
+    var api = 'https://api.github.com/repos/' + repo + '/contents/data.json';
+    var headers = {
+      Authorization: 'Bearer ' + token,
+      Accept: 'application/vnd.github+json',
+      'Content-Type': 'application/json'
+    };
+    setMsg('正在上传…', '');
+    $$('#publish,#quickPub').forEach(function (b) { b.disabled = true; });
+
+    function attempt(retry) {
+      return fetch(api + '?ref=main&t=' + Date.now(), { headers: headers, cache: 'no-store' })
+        .then(function (r) {
+          if (r.status === 404) return null;
+          if (!r.ok) return r.text().then(function (t) { throw new Error('读取 ' + r.status + ' ' + t.slice(0, 140)); });
+          return r.json();
+        })
+        .then(function (info) {
+          var body = {
+            message: '更新班费账本 · ' + new Date().toLocaleString('zh-CN', { hour12: false }),
+            content: b64utf8(JSON.stringify(data, null, 2)),
+            branch: 'main'
+          };
+          if (info && info.sha) body.sha = info.sha;
+          return fetch(api, { method: 'PUT', headers: headers, body: JSON.stringify(body) })
+            .then(function (r) {
+              if ((r.status === 409 || r.status === 422) && retry) return attempt(false);
+              if (!r.ok) return r.text().then(function (t) { throw new Error('写入 ' + r.status + ' ' + t.slice(0, 140)); });
+              return r.json();
+            });
+        });
+    }
+
+    return attempt(true)
+      .then(function () {
+        server = JSON.parse(JSON.stringify(data));
+        dirty = false;
+        clearDraft();
+        renderAll();
+        setMsg('已发布 · 约 1 分钟后全班可见', 'ok');
+      })
+      .catch(function (err) {
+        setMsg('发布失败：' + err.message, 'err');
+      })
+      .then(function () {
+        $$('#publish,#quickPub').forEach(function (b) { b.disabled = false; });
+      });
+  }
+
+  /* ---------- 导入导出 ---------- */
+  function download() {
+    var blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json;charset=utf-8' });
+    var a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = 'data.json';
+    a.click();
+    setTimeout(function () { URL.revokeObjectURL(a.href); }, 4000);
+  }
+
+  function importFile(file) {
+    var fr = new FileReader();
+    fr.onload = function () {
+      try {
+        var j = JSON.parse(String(fr.result));
+        if (!j.students || !j.meta) throw new Error('不是这个账本的 data.json');
+        data = j;
+        renderAll();
+        markDirty();
+        setMsg('已导入，记得发布', 'ok');
+      } catch (e) {
+        setMsg('导入失败：' + e.message, 'err');
+      }
+    };
+    fr.readAsText(file);
+  }
+
+  /* ---------- 启动 ---------- */
+  function unlockUI() {
+    $('#lock').classList.add('hide');
+    $('#app').classList.remove('hide');
+    $('#bar').classList.remove('hide');
+  }
+
+  function boot() {
+    var draftRaw = localStorage.getItem(DRAFT_KEY);
+    var draft = null;
+    try { draft = draftRaw ? JSON.parse(draftRaw) : null; } catch (e) { draft = null; }
+
+    fetch('data.json', { cache: 'no-store' })
+      .then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
+      .then(function (d) {
+        server = d;
+        if (draft && draft.data && JSON.stringify(draft.data) !== JSON.stringify(d)) {
+          data = draft.data;
+          dirty = true;
+          renderAll();
+          $('#draftBanner').classList.add('on');
+          setMsg('恢复了上次没发布的修改', '');
+        } else {
+          data = JSON.parse(JSON.stringify(d));
+          renderAll();
+          setMsg('修改只在本地，发布后才对全班可见');
+        }
+        $('#token').value = localStorage.getItem(TOK_KEY) || '';
+        bindAll();
+        if (sessionStorage.getItem(UNLOCK_KEY) === '1') unlockUI();
+      })
+      .catch(function (err) {
+        $('#lock').innerHTML = '<p style="color:#b3302a">data.json 读不出来：' + esc(err.message) + '</p>';
+      });
+  }
+
+  function bindAll() {
+    bindTable('stuBody', 'students');
+    bindTable('expBody', 'expenses');
+    bindSettings();
+    $('#addStu').addEventListener('click', addStudent);
+    $('#addExp').addEventListener('click', addExpense);
+    $('#markAll').addEventListener('click', markAllPaid);
+    $('#publish').addEventListener('click', publish);
+    $('#quickPub').addEventListener('click', publish);
+    $('#quickSave').addEventListener('click', function () {
+      localStorage.setItem(DRAFT_KEY, JSON.stringify({ at: Date.now(), data: data }));
+      setMsg('已保存到这台设备', 'ok');
+    });
+    $('#download').addEventListener('click', download);
+    $('#upload').addEventListener('change', function (ev) {
+      if (ev.target.files[0]) importFile(ev.target.files[0]);
+      ev.target.value = '';
+    });
+    $('#reset').addEventListener('click', function () {
+      if (!confirm('丢弃所有没发布的修改，回到线上版本？')) return;
+      data = JSON.parse(JSON.stringify(server));
+      dirty = false;
+      clearDraft();
+      renderAll();
+      setMsg('已回到线上版本');
+    });
+    window.addEventListener('beforeunload', function (e) {
+      if (dirty) { e.preventDefault(); e.returnValue = ''; }
+    });
+  }
+
+  /* 密码门 */
+  $('#lockForm').addEventListener('submit', function (ev) {
+    ev.preventDefault();
+    var pw = $('#pw').value;
+    if (!pw) return;
+    var hash = (server && server.meta && server.meta.adminPasswordHash) || '';
+    sha256(pw).then(function (h) {
+      if (h === hash || !hash) {
+        sessionStorage.setItem(UNLOCK_KEY, '1');
+        unlockUI();
+        $('#pw').value = '';
+      } else {
+        $('#pw').value = '';
+        $('#pw').placeholder = '密码不对，再试一次';
+        $('#pw').focus();
+      }
+    }).catch(function (err) {
+      $('#pw').placeholder = err.message;
+    });
+  });
+
+  boot();
+})();
