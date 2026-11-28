@@ -11,6 +11,7 @@
   var remote = { items: [] };
   var localNew = [];      // 还没提交的
   var token = '';
+  var shotData = '';      // 当前这笔的付款截图（压缩后的 dataURL）
 
   function esc(s) {
     return String(s == null ? '' : s).replace(/[&<>"']/g, function (ch) {
@@ -39,6 +40,28 @@
       bin += String.fromCharCode.apply(null, bytes.subarray(i, i + 4096));
     }
     return btoa(bin);
+  }
+
+  function compressImage(file, cb) {
+    var reader = new FileReader();
+    reader.onload = function () {
+      var img = new Image();
+      img.onload = function () {
+        var max = 1200, w = img.width, h = img.height;
+        if (Math.max(w, h) > max) {
+          var k = max / Math.max(w, h);
+          w = Math.round(w * k); h = Math.round(h * k);
+        }
+        var cv = document.createElement('canvas');
+        cv.width = w; cv.height = h;
+        cv.getContext('2d').drawImage(img, 0, 0, w, h);
+        cb(cv.toDataURL('image/jpeg', 0.82));
+      };
+      img.onerror = function () { cb(''); };
+      img.src = reader.result;
+    };
+    reader.onerror = function () { cb(''); };
+    reader.readAsDataURL(file);
   }
 
   function saveLocal() {
@@ -110,7 +133,10 @@
     }
     host.innerHTML = localNew.map(function (it) {
       var isPay = it.type === 'payment';
-      return '<div class="item" data-id="' + it.id + '">' +
+      var thumb = (it.receiptData || it.receipt)
+        ? '<img class="thumb" src="' + (it.receiptData || it.receipt) + '" alt="">'
+        : '<span style="font-size:10.5px;color:#b3302a;flex:none">无图</span>';
+      return '<div class="item" data-id="' + it.id + '">' + thumb +
         '<span class="i-n">' + esc(isPay ? (it.studentName + ' 班费') : it.title) +
         '<small>' + esc(isPay ? ('收款 · ' + it.date) : ((it.category || '') + ' · ' + it.date)) + '</small></span>' +
         '<input class="amt" type="number" inputmode="decimal" min="0" step="0.01" data-amt="' + it.id + '" value="' + (isPay ? it.paidAmount : it.amount) + '">' +
@@ -126,18 +152,34 @@
     $('#eDate').value = today();
     $('#ePayer').value = (ledger.meta.cashier && ledger.meta.cashier !== '出纳') ? ledger.meta.cashier : '';
 
+    $('#eShot').addEventListener('change', function (ev) {
+      var f = ev.target.files && ev.target.files[0];
+      if (!f) { shotData = ''; $('#shotPrev').innerHTML = ''; return; }
+      $('#shotPrev').textContent = '处理中…';
+      compressImage(f, function (url) {
+        shotData = url || '';
+        $('#shotPrev').innerHTML = url
+          ? '<img src="' + url + '" alt="付款截图预览">'
+          : '这张图读不出来，换一张试试';
+        if (!url) $('#eShot').value = '';
+      });
+    });
+
     $('#addExp').addEventListener('click', function () {
       var amt = parseFloat($('#eAmt').value);
       var title = $('#eTitle').value.trim();
       if (!title) { setMsg('写清楚买了什么', 'err'); $('#eTitle').focus(); return; }
       if (!(amt > 0)) { setMsg('金额要大于 0', 'err'); $('#eAmt').focus(); return; }
+      if (!shotData) { setMsg('先传一张付款截图', 'err'); $('#eShot').focus(); return; }
       localNew.unshift({
         id: uid(), type: 'expense', date: $('#eDate').value || today(),
         title: title, amount: amt, category: $('#eCat').value,
         by: $('#ePayer').value.trim() || '出纳',
-        note: $('#eNote').value.trim(), createdAt: new Date().toISOString()
+        note: $('#eNote').value.trim(), createdAt: new Date().toISOString(),
+        receiptData: shotData
       });
       $('#eTitle').value = ''; $('#eAmt').value = ''; $('#eNote').value = '';
+      $('#eShot').value = ''; shotData = ''; $('#shotPrev').innerHTML = '';
       saveLocal(); renderAll();
       setMsg('已加入，最后点「提交给记账人」', 'ok');
     });
@@ -194,6 +236,23 @@
   }
 
   /* ---------- 提交 ---------- */
+  function uploadReceipt(id, dataUrl, tok) {
+    var b64 = String(dataUrl).split(',')[1] || '';
+    var api = 'https://api.github.com/repos/' + ledger.meta.repo + '/contents/receipts/' + id + '.jpg';
+    return fetch(api, {
+      method: 'PUT',
+      headers: {
+        Authorization: 'Bearer ' + tok,
+        Accept: 'application/vnd.github+json',
+        'Content-Type': 'application/json'
+      },
+      body: JSON.stringify({ message: '出纳凭证 ' + id, content: b64, branch: 'main' })
+    }).then(function (r) {
+      if (!r.ok) return r.text().then(function (t) { throw new Error('截图上传 ' + r.status + ' ' + t.slice(0, 100)); });
+      return 'receipts/' + id + '.jpg';
+    });
+  }
+
   function submit() {
     if (!localNew.length) { setMsg('没有待提交的记录', 'err'); return; }
     var tok = ($('#token').value || localStorage.getItem(TOK_KEY) || '').trim();
@@ -208,7 +267,7 @@
       'Content-Type': 'application/json'
     };
     $('#submit').disabled = true;
-    setMsg('正在提交…');
+    setMsg('正在上传截图…');
 
     function attempt(isRetry) {
       return fetch(api + '?ref=main&t=' + Date.now(), { headers: headers, cache: 'no-store' })
@@ -229,7 +288,12 @@
           }
           var seen = {};
           remoteItems.forEach(function (it) { seen[it.id] = 1; });
-          var merged = remoteItems.concat(localNew.filter(function (it) { return !seen[it.id]; }));
+          var mine = localNew.filter(function (it) { return !seen[it.id]; }).map(function (it) {
+            var copy = JSON.parse(JSON.stringify(it));
+            delete copy.receiptData;
+            return copy;
+          });
+          var merged = remoteItems.concat(mine);
           var body = {
             message: '出纳提交 · ' + new Date().toLocaleString('zh-CN', { hour12: false }),
             content: b64utf8(JSON.stringify({ updated: new Date().toISOString(), items: merged }, null, 2)),
@@ -245,7 +309,18 @@
         });
     }
 
-    attempt(true).then(function (merged) {
+    var shots = localNew.filter(function (it) { return it.receiptData; });
+    Promise.all(shots.map(function (it) {
+      return uploadReceipt(it.id, it.receiptData, tok).then(function (path) {
+        it.receipt = path;
+        delete it.receiptData;
+        saveLocal();
+        renderPending();
+      });
+    })).then(function () {
+      setMsg('正在提交…');
+      return attempt(true);
+    }).then(function (merged) {
       remote.items = merged;
       localNew = [];
       saveLocal();
