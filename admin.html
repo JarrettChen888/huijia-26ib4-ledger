@@ -7,7 +7,7 @@
 <title>记账台 · 26IB-4 班费账本</title>
 <meta name="theme-color" content="#0c0c0c">
 <link rel="icon" href="assets/favicon.png">
-<link rel="stylesheet" href="style.css?v=20261128c">
+<link rel="stylesheet" href="style.css?v=20261128d">
 <style>
   body{background:#f2f0e8}
   .adm-top{background:var(--ink);color:#fff;padding:18px 0}
@@ -55,8 +55,15 @@
   .bar-fixed .wrap{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
   .msg{margin-left:auto;font-size:12px;color:var(--muted)}
   .msg.err{color:var(--due)} .msg.ok{color:var(--paid)}
-  .banner{background:var(--hi);color:#111;font-size:12.5px;padding:9px 12px;border-radius:8px;margin-top:14px;display:none}
-  .banner.on{display:block}
+  .sync{font-size:12px;color:var(--muted);margin-right:auto;display:flex;align-items:center;gap:7px}
+  .sync:before{content:"";width:7px;height:7px;border-radius:99px;background:#bdb8a8}
+  .sync.ok:before{background:var(--paid)}
+  .sync.err{color:var(--due)}
+  .sync.err:before{background:var(--due)}
+  .sheet{position:fixed;inset:0;background:rgba(12,12,12,.45);z-index:20;display:flex;align-items:center;justify-content:center;padding:18px}
+  .sheet-box{background:#fff;border-radius:14px;padding:20px;width:100%;max-width:420px;box-shadow:0 20px 50px rgba(0,0,0,.3)}
+  .sheet-box h4{margin:0 0 8px;font-size:15px;font-weight:600}
+  .sheet-row{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
   .pitem{display:flex;align-items:center;gap:12px;padding:11px 0;border-bottom:1px solid var(--line);flex-wrap:wrap}
   .pitem .pi-main{flex:1;min-width:150px;font-size:13.5px}
   .pitem .pi-main small{display:block;color:var(--muted);font-size:11.5px;margin-top:2px}
@@ -102,9 +109,6 @@
   <!-- 编辑器 -->
   <div id="app" class="hide">
 
-    <div class="banner" id="draftBanner">
-      有还没发布的修改 · 点右下角 <b>发布到公网</b> 让全班看到
-    </div>
 
     <section class="card" id="pendCard">
       <h3>待确认 · 出纳提交 <span class="sub" id="pendSub">0 笔</span></h3>
@@ -182,33 +186,35 @@
       </div>
     </section>
 
-    <section class="card">
-      <h3>发布</h3>
-      <label class="f"><span>GitHub Token（只存在这台设备上，不会上传）</span>
-        <input id="token" type="password" placeholder="ghp_… 或 github_pat_…" autocomplete="off">
-      </label>
-      <div style="display:flex;gap:8px;margin-top:12px;flex-wrap:wrap">
-        <button class="btn hi" id="publish" type="button">发布到公网</button>
-        <button class="btn ghost sm" id="download" type="button">下载 data.json</button>
-        <label class="btn ghost sm" style="cursor:pointer">导入 data.json
-          <input id="upload" type="file" accept="application/json,.json" hidden>
-        </label>
-        <button class="btn ghost sm" id="reset" type="button">丢弃修改</button>
-      </div>
-      <p class="note">第一次发布需要一个 GitHub Token：GitHub → Settings → Developer settings → Personal access tokens → Fine-grained tokens，只勾 <b>本仓库</b> 的 <b>Contents: Read and write</b>。填一次就记住。</p>
-    </section>
 
   </div>
 </main>
 
 <div class="bar-fixed hide" id="bar">
   <div class="wrap">
-    <button class="btn" id="quickSave" type="button">保存到此设备</button>
-    <button class="btn hi" id="quickPub" type="button">发布到公网</button>
-    <span class="msg" id="msg">修改只在这台设备上，发布后才对全班可见</span>
+    <span class="sync" id="syncState">已同步</span>
+    <button class="btn sm ghost" id="openConnect" type="button">设置</button>
   </div>
 </div>
 
-<script src="admin.js?v=20261128c"></script>
+<div class="sheet hide" id="connect">
+  <div class="sheet-box">
+    <h4>连接 GitHub</h4>
+    <p class="note">第一次用要填一次 Token，只存在这台设备。之后所有修改自动同步，不会再问你。</p>
+    <input id="token" type="password" placeholder="ghp_… 或 github_pat_…" autocomplete="off">
+    <div class="sheet-row">
+      <button class="btn" id="saveTok" type="button">保存</button>
+      <button class="btn ghost sm" id="download" type="button">导出 data.json</button>
+      <label class="btn ghost sm" style="cursor:pointer">导入
+        <input id="upload" type="file" accept="application/json,.json" hidden>
+      </label>
+      <button class="btn ghost sm" id="reset" type="button">按线上版本还原</button>
+      <button class="btn ghost sm" id="closeConnect" type="button">关闭</button>
+    </div>
+    <p class="note">Token 哪来：GitHub → Settings → Developer settings → Personal access tokens → Fine-grained tokens，只授权本仓库，权限给 <b>Contents: Read and write</b>。</p>
+  </div>
+</div>
+
+<script src="admin.js?v=20261128d"></script>
 </body>
 </html>
