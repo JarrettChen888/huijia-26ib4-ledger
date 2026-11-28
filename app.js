@@ -58,18 +58,50 @@
 
   /* ---------- 渲染 ---------- */
 
+  var counted = false;
+
+  function paintBalance(v) {
+    var sign = v < 0 ? '−' : '';
+    var abs = Math.abs(v);
+    var int = Math.floor(abs);
+    var dec = Math.round((abs - int) * 100);
+    if (dec === 100) { int += 1; dec = 0; }
+    $('#balInt').textContent = sign + fmtInt(int);
+    $('#balDec').textContent = '.' + String(dec).padStart(2, '0');
+  }
+
+  function animateBalance(target) {
+    var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (reduce || counted) { counted = true; paintBalance(target); return; }
+    counted = true;
+    var t0 = performance.now(), dur = 950;
+    function step(now) {
+      var p = Math.min(1, (now - t0) / dur);
+      var e = 1 - Math.pow(1 - p, 3);
+      paintBalance(target * e);
+      if (p < 1) requestAnimationFrame(step);
+      else paintBalance(target);
+    }
+    requestAnimationFrame(step);
+  }
+
+  function renderPeople(c) {
+    var host = $('#people');
+    if (!host) return;
+    var list = c.students || [];
+    host.style.setProperty('--n', String(list.length || 31));
+    host.innerHTML = list.map(function (s, i) {
+      var ok = (Number(s.due) || 0) > 0 && (Number(s.paid) || 0) >= (Number(s.due) || 0);
+      return '<i class="' + (ok ? 'on' : '') + '" style="animation-delay:' + (i * 16) + 'ms" title="' +
+        esc(s.name) + (ok ? ' · 已缴' : ' · 待缴') + '"></i>';
+    }).join('');
+  }
+
   function renderHero(c) {
     var m = state.data.meta || {};
-    var bal = c.balance;
-    var sign = bal < 0 ? '−' : '';
-    var abs = Math.abs(bal);
-    var intPart = Math.floor(abs);
-    var decPart = Math.round((abs - intPart) * 100);
-    if (decPart === 100) { intPart += 1; decPart = 0; }
 
     $('#clsName').textContent = m.class || '26IB-4';
-    $('#balInt').textContent = sign + fmtInt(intPart);
-    $('#balDec').textContent = '.' + String(decPart).padStart(2, '0');
+    $('#clsSub').textContent = [m.term, c.students.length + ' 人'].filter(Boolean).join(' · ');
     $('#sumIn').textContent = '¥' + fmt(c.income);
     $('#sumOut').textContent = '¥' + fmt(c.spent);
     $('#sumDue').textContent = '¥' + fmt(c.due);
@@ -85,23 +117,21 @@
         note.innerHTML = '出纳已提交 <b>' + pend + '</b> 笔，等记账人确认后入账';
       } else { note.hidden = true; }
     }
+    if (m.treasurer) { var tr = $('#treasurerLink'); if (tr) tr.textContent = m.treasurer; }
     if (m.cashier) { var cw = $('#cashierLink'); if (cw) cw.textContent = m.cashier; }
     if (m.teacher) { var tl = $('#teacherLink'); if (tl) tl.textContent = m.teacher; }
 
-    var pct = c.students.length ? Math.round(c.paidCount / c.students.length * 100) : 0;
-    $('#progBar').style.width = pct + '%';
-
-    if (m.term) {
+    if (m.term && $('#termLabel')) {
       $('#termLabel').textContent = String(m.term).split('·')[0].trim();
       $('#termLabel').title = m.term;
-    }
-    if (m.treasurer) {
-      $('#treasurerLink').textContent = m.treasurer;
     }
     $('#footMeta').textContent = (m.school || '') + ' · ' + (m.class || '') + ' · ' +
       (m.term || '') + ' · 共 ' + c.students.length + ' 人';
     $('#footTime').textContent = '更新于 ' + clock(m.updated);
     document.title = (m.class || '') + ' 班费账本 · ' + (m.school || '北京市私立汇佳学校');
+
+    renderPeople(c);
+    animateBalance(c.balance);
   }
 
   function flowRows(c) {
