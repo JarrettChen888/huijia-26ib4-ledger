@@ -92,37 +92,6 @@
     }).join('');
   }
 
-  function csvCell(v) {
-    var s = String(v == null ? '' : v).replace(/"/g, '""');
-    return '"' + s + '"';
-  }
-
-  function downloadCSV() {
-    var m = ledger.meta || {}, t = totals();
-    var lines = [];
-    lines.push(['班级', (m.school || '') + ' ' + (m.class || '')].map(csvCell).join(','));
-    lines.push(['学年', m.term || ''].map(csvCell).join(','));
-    lines.push(['导出时间', new Date().toLocaleString('zh-CN', { hour12: false })].map(csvCell).join(','));
-    lines.push(['应收', num(t.due), '已收', num(t.income), '已支', num(t.spent), '结余', num(t.bal)].map(csvCell).join(','));
-    lines.push('');
-    lines.push(['姓名', '应缴', '实缴', '状态', '日期'].map(csvCell).join(','));
-    (ledger.students || []).forEach(function (s) {
-      var ok = (Number(s.due) || 0) > 0 && (Number(s.paid) || 0) >= (Number(s.due) || 0);
-      lines.push([s.name, s.due, s.paid, ok ? '已缴' : '未缴', s.date || ''].map(csvCell).join(','));
-    });
-    lines.push('');
-    lines.push(['日期', '项目', '金额', '类别', '经办', '备注'].map(csvCell).join(','));
-    (ledger.expenses || []).forEach(function (e) {
-      lines.push([e.date, e.title, e.amount, e.category, e.payer, e.note].map(csvCell).join(','));
-    });
-    var blob = new Blob(['\uFEFF' + lines.join('\r\n')], { type: 'text/csv;charset=utf-8' });
-    var a = document.createElement('a');
-    a.href = URL.createObjectURL(blob);
-    a.download = (m.class || 'class') + '-班费-' + new Date().toISOString().slice(0, 10) + '.csv';
-    a.click();
-    setTimeout(function () { URL.revokeObjectURL(a.href); }, 4000);
-  }
-
   function unlockUI() {
     $('#lock').classList.add('hide');
     $('#app').classList.remove('hide');
@@ -148,8 +117,6 @@
     ledger = res[0];
     inbox = res[1] || { items: [] };
     render();
-    $('#csv').addEventListener('click', downloadCSV);
-    $('#print').addEventListener('click', function () { window.print(); });
     if (sessionStorage.getItem(UNLOCK_KEY) === '1') unlockUI();
   }).catch(function (err) {
     $('#lock').innerHTML = '<p style="color:#b3302a">数据读不出来：' + esc(err.message) + '</p>';
