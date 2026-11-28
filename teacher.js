@@ -37,18 +37,10 @@
     $('#kIn').textContent = '¥' + num(t.income);
     $('#kOut').textContent = '¥' + num(t.spent);
     $('#kBal').textContent = '¥' + num(t.bal);
-    $('#stamp').textContent = stamp(m.updated) + ' 更新';
 
     var rate = t.n ? Math.round(t.paid / t.n * 100) : 0;
     $('#rateNote').textContent = t.paid + ' / ' + t.n + ' 人已缴（' + rate + '%），应收 ¥' + num(t.due) +
       '，实收 ¥' + num(t.income) + (t.due > t.income ? '，差额 ¥' + num(t.due - t.income) : '，已收齐') + '。';
-
-    function slot(label, v, role) {
-      return (v && v !== role) ? (label + '：' + v) : role;
-    }
-    $('#stampBox').innerHTML = '<b>' + esc(m.school || '') + ' ' + esc(m.class || '') + ' · ' + esc(m.term || '') + '</b><br>' +
-      esc(slot('记账人', m.treasurer, '记账人')) + '　' + esc(slot('出纳', m.cashier, '出纳')) + '　' + esc(slot('辅导员', m.teacher, '辅导员')) + '<br>' +
-      '账目更新于 ' + esc(stamp(m.updated));
 
     // 流水
     var rows = [];
