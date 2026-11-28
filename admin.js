@@ -22,9 +22,14 @@
     });
   }
   function setMsg(t, kind) {
-    var el = $('#msg');
+    var el = $('#syncState');
+    if (!el) return;
     el.textContent = t;
-    el.className = 'msg' + (kind ? ' ' + kind : '');
+    el.className = 'sync' + (kind ? ' ' + kind : '');
+  }
+  function hhmm() {
+    var d = new Date(), p = function (x) { return String(x).padStart(2, '0'); };
+    return p(d.getHours()) + ':' + p(d.getMinutes());
   }
   function today() {
     var d = new Date();
@@ -141,9 +146,9 @@
   /* ---------- 脏标记与草稿 ---------- */
   function markDirty() {
     dirty = true;
-    $('#draftBanner').classList.add('on');
-    setMsg('有未发布的修改', '');
+    setMsg('修改还没同步…');
     saveDraft();
+    scheduleSave();
   }
   var saveTimer = null;
   function saveDraft() {
@@ -156,7 +161,6 @@
   }
   function clearDraft() {
     localStorage.removeItem(DRAFT_KEY);
-    $('#draftBanner').classList.remove('on');
   }
 
   /* ---------- 事件 ---------- */
@@ -325,39 +329,54 @@
     return attempt(true);
   }
 
-  function publish() {
-    var token = ($('#token').value || localStorage.getItem(TOK_KEY) || '').trim();
-    if (!token) {
-      setMsg('先填 GitHub Token，改的东西还在本机', 'err');
-      $('#token').focus();
-      return Promise.resolve();
-    }
-    localStorage.setItem(TOK_KEY, token);
-    if (!data.meta.repo) { setMsg('data.json 里缺少 meta.repo', 'err'); return Promise.resolve(); }
+  var saveTimer = null, saving = false, again = false;
 
+  function scheduleSave(delay) {
+    clearTimeout(saveTimer);
+    saveTimer = setTimeout(save, delay == null ? 1500 : delay);
+  }
+
+  function currentToken() {
+    var el = $('#token');
+    return ((el && el.value ? el.value : '') || localStorage.getItem(TOK_KEY) || '').trim();
+  }
+
+  function openConnect() {
+    $('#connect').classList.remove('hide');
+    setTimeout(function () { $('#token').focus(); }, 50);
+  }
+
+  function save() {
+    if (saving) { again = true; return; }
+    var tok = currentToken();
+    if (!tok) { setMsg('点右下角「设置」连接一次', 'err'); return; }
+    localStorage.setItem(TOK_KEY, tok);
+    if (!data.meta.repo || !server) return;
+
+    saving = true;
+    setMsg('同步中…');
     var stamp = new Date().toISOString().replace(/\.\d+Z$/, '+00:00');
     data.meta.updated = stamp;
     var cleanInbox = { updated: stamp, items: (inbox.items || []).filter(function (it) { return !it.confirmed; }) };
 
-    setMsg('正在上传…', '');
-    $$('#publish,#quickPub').forEach(function (b) { b.disabled = true; });
-
-    return pushJSON('data.json', data, token, '记账：更新班费账本')
-      .then(function () { return pushJSON('inbox.json', cleanInbox, token, '记账：清理已确认的单子'); })
+    pushJSON('data.json', data, tok, '记账：更新班费账本')
+      .then(function () { return pushJSON('inbox.json', cleanInbox, tok, '记账：更新待确认'); })
       .then(function () {
         server = JSON.parse(JSON.stringify(data));
         serverInbox = JSON.parse(JSON.stringify(cleanInbox));
         inbox = JSON.parse(JSON.stringify(cleanInbox));
         dirty = false;
         clearDraft();
-        renderAll();
-        setMsg('已发布 · 约 1 分钟后全班可见', 'ok');
+        var st = $('#stamp');
+        if (st) st.textContent = new Date(data.meta.updated).toLocaleString('zh-CN', { hour12: false });
+        setMsg('已同步 · ' + hhmm(), 'ok');
       })
       .catch(function (err) {
-        setMsg('发布失败：' + err.message, 'err');
+        setMsg('没同步上：' + err.message, 'err');
       })
       .then(function () {
-        $$('#publish,#quickPub').forEach(function (b) { b.disabled = false; });
+        saving = false;
+        if (again) { again = false; scheduleSave(300); }
       });
   }
 
@@ -386,8 +405,8 @@
     dirty = true;
     renderAll();
     saveDraft();
-    setMsg('已入账，正在发布…');
-    publish();
+    setMsg('已入账，同步中…');
+    save();
   }
 
   function rejectItem(id) {
@@ -395,8 +414,8 @@
     dirty = true;
     renderAll();
     saveDraft();
-    setMsg('已退回，正在发布…');
-    publish();
+    setMsg('已退回，同步中…');
+    save();
   }
 
   /* ---------- 导入导出 ---------- */
@@ -456,12 +475,12 @@
           if (draft.inbox) inbox = draft.inbox;
           dirty = true;
           renderAll();
-          $('#draftBanner').classList.add('on');
-          setMsg('恢复了上次没发布的修改', '');
+          setMsg('上次的修改还没同步', 'err');
+          scheduleSave(800);
         } else {
           data = JSON.parse(JSON.stringify(d));
           renderAll();
-          setMsg('修改只在本地，发布后才对全班可见');
+          setMsg(localStorage.getItem(TOK_KEY) ? '已同步' : '点右下角「设置」连接一次', localStorage.getItem(TOK_KEY) ? 'ok' : '');
         }
         $('#token').value = localStorage.getItem(TOK_KEY) || '';
         bindAll();
@@ -485,19 +504,28 @@
     $('#addStu').addEventListener('click', addStudent);
     $('#addExp').addEventListener('click', addExpense);
     $('#markAll').addEventListener('click', markAllPaid);
-    $('#publish').addEventListener('click', publish);
-    $('#quickPub').addEventListener('click', publish);
-    $('#quickSave').addEventListener('click', function () {
-      localStorage.setItem(DRAFT_KEY, JSON.stringify({ at: Date.now(), data: data, inbox: inbox }));
-      setMsg('已保存到这台设备', 'ok');
+
+    $('#openConnect').addEventListener('click', openConnect);
+    $('#closeConnect').addEventListener('click', function () { $('#connect').classList.add('hide'); });
+    $('#connect').addEventListener('click', function (ev) {
+      if (ev.target === $('#connect')) $('#connect').classList.add('hide');
     });
+    $('#saveTok').addEventListener('click', function () {
+      var v = currentToken();
+      if (!v) { $('#token').focus(); return; }
+      localStorage.setItem(TOK_KEY, v);
+      $('#connect').classList.add('hide');
+      setMsg('已连接，正在同步…', 'ok');
+      save();
+    });
+
     $('#download').addEventListener('click', download);
     $('#upload').addEventListener('change', function (ev) {
       if (ev.target.files[0]) importFile(ev.target.files[0]);
       ev.target.value = '';
     });
     $('#reset').addEventListener('click', function () {
-      if (!confirm('丢弃所有没发布的修改，回到线上版本？')) return;
+      if (!confirm('放弃本机改动，回到线上版本？')) return;
       data = JSON.parse(JSON.stringify(server));
       inbox = JSON.parse(JSON.stringify(serverInbox));
       dirty = false;
@@ -505,6 +533,7 @@
       renderAll();
       setMsg('已回到线上版本');
     });
+
     window.addEventListener('beforeunload', function (e) {
       if (dirty) { e.preventDefault(); e.returnValue = ''; }
     });
