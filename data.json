@@ -7,10 +7,10 @@
     "term": "2026–2027 学年 · 第一学期",
     "perCapita": 100,
     "treasurer": "陈锐豪",
-    "updated": "2026-11-28T14:46:27+08:00",
+    "updated": "2026-11-28T15:01:01+08:00",
     "privacy": "full",
     "repo": "JarrettChen888/huijia-26ib4-ledger",
-    "adminPasswordHash": "dc975a2e7870c49eef8bd529ba86f81ce6bd345b0918ceb08bf626003a67109d",
+    "adminPasswordHash": "47012d6a8e8c18e60526a997caabc66257cac6b3457b51186968fc68c9c48673",
     "rules": [
       "班费每人 100 元，用于班级公共支出：班级活动、公共物品、印刷物料、饮用水与耗材等。",
       "每一笔支出都要保留小票、截图或转账凭证，登记人、日期、用途缺一不可。",
@@ -20,13 +20,13 @@
       "本页仅限本班同学使用，请勿转发到班级群以外的地方。"
     ],
     "cashier": "王浩涵",
-    "cashierPasswordHash": "aa6166442559cfb8c9f87bffde19a23b8be7e508ecb8df32fafa0072f7b8e56e",
+    "cashierPasswordHash": "5e7b571a60a7c187d6a4cb8bbedbe4e69d4caa49b51d9ddf3320afd793f146bf",
     "roles": {
       "ledger": "记账人：登记、确认、发布，管全部账目",
       "cashier": "出纳：收钱、花钱、提交凭证，改不了历史账"
     },
     "teacher": "赵建芳",
-    "teacherPasswordHash": "6e5a4143699d1fe14cddeb7445343bceab813c9afd1db490cde630680136da49"
+    "teacherPasswordHash": "8e71b24534e9f3fb3a71263359fed2b7ffb008265e0d34383e319f1b6f5c08f2"
   },
   "students": [
     {
