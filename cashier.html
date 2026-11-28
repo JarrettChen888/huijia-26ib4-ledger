@@ -7,7 +7,7 @@
 <title>出纳台 · 26IB-4 班费</title>
 <meta name="theme-color" content="#0c0c0c">
 <link rel="icon" href="assets/favicon.png">
-<link rel="stylesheet" href="style.css?v=20261128g">
+<link rel="stylesheet" href="style.css?v=20261128h">
 <style>
   body{background:#f2f0e8}
   .adm-top{background:var(--ink);color:#fff;padding:16px 0}
@@ -16,7 +16,7 @@
   .adm-top b{font-size:14.5px;font-weight:600}
   .adm-top .role{font-size:10.5px;letter-spacing:.14em;color:var(--hi);border:1px solid rgba(255,241,0,.4);border-radius:99px;padding:1px 7px}
   .adm-top a{margin-left:auto;font-size:12px;color:rgba(255,255,255,.72);text-decoration:none;border-bottom:1px solid rgba(255,255,255,.3)}
-  main{padding-bottom:130px}
+  main.wrap{padding-bottom:150px;padding-bottom:calc(150px + env(safe-area-inset-bottom, 0px))}
   .card{background:#fff;border:1px solid var(--line);border-radius:var(--r);padding:16px;margin-top:16px}
   .card h3{margin:0 0 12px;font-size:13.5px;font-weight:600;display:flex;align-items:center;gap:8px}
   .card h3:before{content:"";width:8px;height:8px;background:var(--hi);border:1px solid #dfd300}
@@ -26,9 +26,10 @@
   .tab[aria-selected="true"]{background:var(--ink);color:#fff;border-color:var(--ink)}
   label.f{display:block;font-size:11.5px;color:var(--muted);margin-bottom:10px}
   label.f span{display:block;margin-bottom:4px;letter-spacing:.04em}
-  input,select,textarea{width:100%;border:1px solid var(--line-2);background:#fff;border-radius:8px;padding:9px 11px;font:inherit;font-size:14px;color:var(--ink);outline:none}
+  input,select,textarea{width:100%;min-width:0;border:1px solid var(--line-2);background:#fff;border-radius:8px;padding:9px 11px;font:inherit;font-size:14px;color:var(--ink);outline:none}
   input:focus,select:focus{border-color:var(--ink)}
-  .row2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  .row2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+  .row2 input,.row2 select{min-width:0}
   .btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;border:1px solid var(--ink);background:var(--ink);color:#fff;border-radius:9px;padding:11px 16px;font-size:14px;cursor:pointer}
   .btn.ghost{background:#fff;color:var(--ink)}
   .btn.hi{background:var(--hi);color:#111;border-color:#e0d600}
@@ -47,7 +48,7 @@
   .item input.amt{width:84px;text-align:right;padding:6px 8px;font-size:13px}
   .item .x{border:0;background:transparent;color:var(--muted);font-size:15px;cursor:pointer;padding:4px 6px;border-radius:5px}
   .item .x:hover{background:#f6e3e0;color:var(--due)}
-  .bar-fixed{position:fixed;left:0;right:0;bottom:0;background:rgba(242,240,232,.96);backdrop-filter:blur(8px);border-top:1px solid var(--line-2);padding:12px 0;z-index:9}
+  .bar-fixed{position:fixed;left:0;right:0;bottom:0;background:#f2f0e8;border-top:1px solid var(--line-2);padding:12px 0;padding-bottom:calc(12px + env(safe-area-inset-bottom, 0px));z-index:9}
   .bar-fixed .wrap{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
   .msg{margin-left:auto;margin-right:10px;font-size:11.5px;color:var(--muted)}
   .sheet{position:fixed;inset:0;background:rgba(12,12,12,.45);z-index:20;display:flex;align-items:center;justify-content:center;padding:18px}
@@ -173,6 +174,6 @@
   </div>
 </div>
 
-<script src="cashier.js?v=20261128g"></script>
+<script src="cashier.js?v=20261128h"></script>
 </body>
 </html>
