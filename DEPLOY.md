@@ -13,7 +13,7 @@ GitHub Pages，免费、HTTPS、没有服务器要管。推送 `main` 分支后 
 | `index.html` | 全班 | 看账 | — |
 | `admin.html` | 记账人 | 全部：名单、收支、确认、设置、发布 | 4 位数字，私发 |
 | `cashier.html` | 出纳 | 记支出、记收款、提交凭证；改不了历史账 | 4 位数字，私发 |
-| `teacher.html` | 老师 | 只看：全貌、明细、名单、待确认，可导出 CSV / 打印 | 4 位数字，私发 |
+| `teacher.html` | 老师 | 只看：全貌、明细、名单、待确认 | 4 位数字，私发 |
 
 密码不写进仓库。改密码：`admin.html` → 账本设置；记账人自己的改 `data.json` 的 `adminPasswordHash`。
 
@@ -76,4 +76,4 @@ GitHub Pages，免费、HTTPS、没有服务器要管。推送 `main` 分支后 
 
 - **出纳**：`cashier.html` → 记支出 / 记收款 → 提交给记账人。1 分钟。
 - **记账人**：`admin.html` → 看待确认 → 确认入账 → 自动发布。全班 1 分钟后看到。
-- **老师**：`teacher.html` → 随时查，需要留档就点「下载 CSV」。
+- **老师**：`teacher.html` → 随时查，只看不改。
