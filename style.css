@@ -51,13 +51,18 @@ button{font:inherit;color:inherit}
 .school{margin:0 0 28px;font-size:11px;letter-spacing:.2em;color:rgba(255,255,255,.44)}
 .school em{display:block;font-style:normal;font-size:7.5px;letter-spacing:.34em;margin-top:7px;color:rgba(255,255,255,.2)}
 
-.praise{display:flex;align-items:center;justify-content:center;gap:11px;margin:0;
-  font-size:10.5px;letter-spacing:.24em;color:rgba(255,255,255,.5);white-space:nowrap}
-.praise:before,.praise:after{content:"";height:1px;width:min(54px,11vw);background:rgba(255,255,255,.16);flex:none}
-.praise.top{margin-bottom:16px}
-.praise.bot{margin-top:16px}
+.orbit{position:relative;width:100%;max-width:min(90vw,410px);aspect-ratio:1/1;margin:0 auto;
+  display:grid;place-items:center}
+.ring{position:absolute;inset:0;width:100%;height:100%;overflow:visible;will-change:transform}
+.ring text{fill:rgba(255,255,255,.52);font-size:14px;letter-spacing:.06em}
+.r1{animation:spin 52s linear infinite}
+.r2{animation:spin 78s linear infinite reverse}
+.r2 text{fill:rgba(255,255,255,.22);font-size:11px;letter-spacing:.12em}
+@keyframes spin{to{transform:rotate(360deg)}}
+@media (prefers-reduced-motion:reduce){.r1,.r2{animation:none}}
+.orbit .cls{position:relative;z-index:2;text-align:center}
 
-.cls{margin:0;font-size:clamp(56px,16.5vw,112px);line-height:.88;font-weight:600;letter-spacing:-.05em;color:#fff}
+.cls{margin:0;font-size:clamp(54px,15vw,92px);line-height:.88;font-weight:600;letter-spacing:-.05em;color:#fff}
 @supports ((-webkit-background-clip:text) or (background-clip:text)){
   .cls{
     background:linear-gradient(96deg,#fff 0%,#fff 40%,var(--hi) 50%,#fff 60%,#fff 100%);
@@ -68,7 +73,7 @@ button{font:inherit;color:inherit}
   }
   @keyframes sheen{0%{background-position:135% 0}60%,100%{background-position:-45% 0}}
 }
-.cls-sub{margin:14px 0 0;font-size:11.5px;letter-spacing:.2em;color:rgba(255,255,255,.5)}
+.cls-sub{margin:18px 0 0;font-size:11.5px;letter-spacing:.2em;color:rgba(255,255,255,.5)}
 
 .kicker{margin:32px 0 8px;font-size:10.5px;letter-spacing:.3em;color:rgba(255,255,255,.42)}
 .balance{display:flex;align-items:baseline;gap:5px;line-height:1;justify-content:center}
