@@ -101,7 +101,7 @@
     var m = state.data.meta || {};
 
     $('#clsName').textContent = m.class || '26IB-4';
-    $('#clsSub').textContent = [m.term, c.students.length + ' 人'].filter(Boolean).join(' · ');
+    $('#clsSub').textContent = ['班费账本', m.term].filter(Boolean).join(' · ');
     $('#sumIn').textContent = '¥' + fmt(c.income);
     $('#sumOut').textContent = '¥' + fmt(c.spent);
     $('#sumDue').textContent = '¥' + fmt(c.due);
@@ -160,7 +160,7 @@
       rows.push({
         type: 'out', date: e.date, title: e.title || '未命名支出',
         sub: [e.category, e.payer ? '经办 ' + e.payer : '', e.note || ''].filter(Boolean).join(' · '),
-        amount: Number(e.amount) || 0
+        amount: Number(e.amount) || 0, receipt: e.receipt || ''
       });
     });
     return rows.sort(function (a, b) { return String(b.date || '').localeCompare(String(a.date || '')); });
@@ -192,7 +192,9 @@
       return '<div class="row' + (r.pending ? ' pend' : '') + '">' +
         '<div class="d"><b>' + d.d + '</b>' + d.y + '</div>' +
         '<div class="t">' + esc(r.title) + (r.pending ? '<span class="tag">待确认</span>' : '') +
-        (r.sub ? '<small>' + esc(r.sub) + '</small>' : '') + '</div>' +
+        (r.sub ? '<small>' + esc(r.sub) + '</small>' : '') +
+        (r.receipt ? '<a class="rcpt" href="' + esc(r.receipt) + '" target="_blank" rel="noopener">' +
+          '<img src="' + esc(r.receipt) + '" alt="付款凭证" loading="lazy"></a>' : '') + '</div>' +
         '<div class="a ' + (r.type === 'in' ? 'in' : 'out') + '">' + sign + fmt(r.amount) + '</div>' +
         '</div>';
     }).join('');
