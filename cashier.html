@@ -7,7 +7,7 @@
 <title>出纳台 · 26IB-4 班费</title>
 <meta name="theme-color" content="#0c0c0c">
 <link rel="icon" href="assets/favicon.png">
-<link rel="stylesheet" href="style.css?v=20261128c">
+<link rel="stylesheet" href="style.css?v=20261128d">
 <style>
   body{background:#f2f0e8}
   .adm-top{background:var(--ink);color:#fff;padding:16px 0}
@@ -49,7 +49,11 @@
   .item .x:hover{background:#f6e3e0;color:var(--due)}
   .bar-fixed{position:fixed;left:0;right:0;bottom:0;background:rgba(242,240,232,.96);backdrop-filter:blur(8px);border-top:1px solid var(--line-2);padding:12px 0;z-index:9}
   .bar-fixed .wrap{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
-  .msg{margin-left:auto;font-size:11.5px;color:var(--muted)}
+  .msg{margin-left:auto;margin-right:10px;font-size:11.5px;color:var(--muted)}
+  .sheet{position:fixed;inset:0;background:rgba(12,12,12,.45);z-index:20;display:flex;align-items:center;justify-content:center;padding:18px}
+  .sheet-box{background:#fff;border-radius:14px;padding:20px;width:100%;max-width:420px;box-shadow:0 20px 50px rgba(0,0,0,.3)}
+  .sheet-box h4{margin:0 0 8px;font-size:15px;font-weight:600}
+  .sheet-row{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
   .msg.err{color:var(--due)}.msg.ok{color:var(--paid)}
   #lock{max-width:360px;margin:12vh auto;text-align:center}
   #lock img{width:62px;margin:0 auto 14px}
@@ -142,13 +146,6 @@
       <div id="pendList"><div class="empty2">还没有要提交的记录</div></div>
     </section>
 
-    <section class="card">
-      <h3>提交</h3>
-      <label class="f"><span>GitHub Token（只存这台设备，第一次要填）</span>
-        <input id="token" type="password" placeholder="ghp_… 或 github_pat_…" autocomplete="off">
-      </label>
-      <p class="note">提交后，记账人在记账台看到「待确认」，点确认才进正式账本。你改不了已经入账的历史记录，这是故意的。</p>
-    </section>
 
   </div>
 </main>
@@ -157,9 +154,23 @@
   <div class="wrap">
     <button class="btn hi" id="submit" type="button">提交给记账人</button>
     <span class="msg" id="msg">—</span>
+    <button class="btn sm ghost" id="openConnect" type="button">设置</button>
   </div>
 </div>
 
-<script src="cashier.js?v=20261128c"></script>
+<div class="sheet hide" id="connect">
+  <div class="sheet-box">
+    <h4>连接 GitHub</h4>
+    <p class="note">第一次提交要填一次 Token，只存在这台手机。以后不用再填。</p>
+    <input id="token" type="password" placeholder="ghp_… 或 github_pat_…" autocomplete="off">
+    <div class="sheet-row">
+      <button class="btn" id="saveTok" type="button">保存</button>
+      <button class="btn ghost sm" id="closeConnect" type="button">关闭</button>
+    </div>
+    <p class="note">Token 哪来：GitHub → Settings → Developer settings → Personal access tokens → Fine-grained tokens，只授权本仓库，权限给 <b>Contents: Read and write</b>。</p>
+  </div>
+</div>
+
+<script src="cashier.js?v=20261128d"></script>
 </body>
 </html>
