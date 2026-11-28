@@ -3,7 +3,7 @@
 北京市私立汇佳学校 26IB-4 班的班费公开账本。
 纯静态页面，零依赖、零服务器：数据就是仓库里的两个 JSON 文件。
 
-**线上地址**：https://jarrettchen888.github.io/huijia-26ib4-ledger/
+**线上地址**：https://hj26ib4.cn
 
 ## 三个后台，三种权限
 
