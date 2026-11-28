@@ -7,7 +7,7 @@
     "term": "2026–2027 学年 · 第一学期",
     "perCapita": 100,
     "treasurer": "陈锐豪",
-    "updated": "2026-11-28T16:16:08+08:00",
+    "updated": "2026-11-28T16:49:02+08:00",
     "privacy": "full",
     "repo": "JarrettChen888/huijia-26ib4-ledger",
     "adminPasswordHash": "47012d6a8e8c18e60526a997caabc66257cac6b3457b51186968fc68c9c48673",
@@ -23,7 +23,7 @@
       "ledger": "记账人：登记、确认、发布，管全部账目",
       "cashier": "出纳：收钱、花钱、提交凭证，改不了历史账"
     },
-    "teacher": "赵建芳",
+    "teacher": "赵建芳老师",
     "teacherPasswordHash": "8e71b24534e9f3fb3a71263359fed2b7ffb008265e0d34383e319f1b6f5c08f2"
   },
   "students": [
@@ -62,8 +62,8 @@
       "name": "于跃",
       "gender": "男",
       "due": 100,
-      "paid": 0,
-      "date": "",
+      "paid": 100,
+      "date": "2026-11-28",
       "method": "微信",
       "note": ""
     },
@@ -292,8 +292,8 @@
       "name": "刘昕瓒",
       "gender": "女",
       "due": 100,
-      "paid": 0,
-      "date": "",
+      "paid": 100,
+      "date": "2026-11-28",
       "method": "微信",
       "note": ""
     },
