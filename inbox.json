@@ -1,14 +1,4 @@
 {
-  "updated": "2026-11-28T09:34:51+00:00",
-  "items": [
-    {
-      "id": "p07k3ys33",
-      "type": "payment",
-      "date": "2026-11-28",
-      "studentId": "s15",
-      "studentName": "冯小山",
-      "paidAmount": 100,
-      "createdAt": "2026-11-28T09:28:42.772Z"
-    }
-  ]
+  "updated": "2026-11-28T09:36:19+00:00",
+  "items": []
 }
