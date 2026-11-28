@@ -29,12 +29,24 @@ button{font:inherit;color:inherit}
 .num{font-variant-numeric:tabular-nums;font-feature-settings:"tnum" 1}
 
 /* 封面：班级海报 */
-.hero{background:var(--ink);color:#fff;padding:34px 0 34px;position:relative;overflow:hidden;text-align:center}
-.hero:before{content:"";position:absolute;inset:0;background:
-  radial-gradient(90% 70% at 50% 0%,rgba(255,241,0,.17),transparent 62%),
-  radial-gradient(60% 50% at 50% 100%,rgba(255,255,255,.05),transparent 65%);
-  pointer-events:none}
-.hero .wrap{position:relative}
+.hero{background:#0b0b0b;color:#fff;padding:34px 0 34px;position:relative;overflow:hidden;text-align:center;isolation:isolate}
+.hero-bg{position:absolute;inset:0;overflow:hidden;pointer-events:none;z-index:0}
+.hero-bg .grid{position:absolute;inset:-25% -25%;
+  background-image:
+    linear-gradient(rgba(255,255,255,.075) 1px,transparent 1px),
+    linear-gradient(90deg,rgba(255,255,255,.075) 1px,transparent 1px);
+  background-size:42px 42px;
+  -webkit-mask-image:radial-gradient(ellipse 82% 72% at 50% 0%,#000 24%,transparent 76%);
+  mask-image:radial-gradient(ellipse 82% 72% at 50% 0%,#000 24%,transparent 76%)}
+.hero-bg .cone{position:absolute;left:50%;top:-16%;width:74%;height:105%;transform:translateX(-50%);
+  background:conic-gradient(from 178deg at 50% 4%,transparent 43%,rgba(255,241,0,.12) 50%,transparent 57%);
+  filter:blur(26px)}
+.hero-bg .glow{position:absolute;left:50%;top:-42%;width:130%;height:120%;transform:translateX(-50%);
+  background:radial-gradient(ellipse 48% 48% at 50% 50%,rgba(255,241,0,.22),transparent 66%);
+  filter:blur(18px);animation:drift 16s ease-in-out infinite alternate}
+@keyframes drift{from{transform:translateX(-56%) translateY(-1%)}to{transform:translateX(-44%) translateY(4%)}}
+.hero .wrap{position:relative;z-index:1}
+@media (prefers-reduced-motion:reduce){.hero-bg .glow{animation:none}}
 
 .school{margin:0 0 28px;font-size:11px;letter-spacing:.2em;color:rgba(255,255,255,.44)}
 .school em{display:block;font-style:normal;font-size:7.5px;letter-spacing:.34em;margin-top:7px;color:rgba(255,255,255,.2)}
