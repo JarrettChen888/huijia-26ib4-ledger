@@ -1,79 +1,67 @@
-# 上线与域名
+# 运维手册
 
-## 现在已经上线
+## 现状
 
-**https://hj26ib4.cn**
+| 项 | 值 |
+| --- | --- |
+| 域名 | `hj26ib4.cn`（阿里云注册，2026-11-28 购） |
+| 解析 | 阿里云云解析，A 记录指向 GitHub Pages 四个 IP，`www` CNAME 到 `jarrettchen888.github.io` |
+| 托管 | GitHub Pages（仓库 `JarrettChen888/huijia-26ib4-ledger`） |
+| 证书 | Let's Encrypt，GitHub 自动签发和续期，已强制 HTTPS |
+| 备案 | 不需要（托管在境外） |
 
-自定义域名 `hj26ib4.cn`，GitHub Pages 托管，免费、HTTPS、没有服务器要管。推送 `main` 后 1 分钟左右自动更新。
+旧的 `jarrettchen888.github.io/huijia-26ib4-ledger/` 会 301 跳到新域名，不用管。
 
-## 三个后台
+## 日常
 
-| 页面 | 谁用 | 能做什么 | 密码 |
-| --- | --- | --- | --- |
-| `index.html` | 全班 | 看账 | — |
-| `admin.html` | 记账人 | 全部：名单、收支、确认、设置、发布 | 4 位数字，私发 |
-| `cashier.html` | 出纳 | 记支出、记收款、提交凭证；改不了历史账 | 4 位数字，私发 |
-| `teacher.html` | 老师 | 只看：全貌、明细、名单、待确认 | 4 位数字，私发 |
+**出纳（王浩涵）**：打开 `/cashier.html` → 填金额、用途 → 拍/选付款截图 → 加入待提交 → 提交给记账人。
 
-密码不写进仓库。改密码：`admin.html` → 账本设置；记账人自己的改 `data.json` 的 `adminPasswordHash`。
+**记账人（陈锐豪）**：打开 `/admin.html` → 上面出现「待确认」→ 看一眼凭证 → 确认入账。改任何东西都会自动同步，底部显示「已同步 · 15:40」。
 
-出纳提交的单子先进 `inbox.json`，记账人在记账台点「确认入账」才进 `data.json`。
-钱和账分开，谁都改不了对方那一段。
+**老师（赵建芳）**：`/teacher.html` 随时查，只读。
 
-每个能写的后台，第一次发布都要填一次 GitHub Token（只存在自己手机/电脑上）：
+## 第一次用要连一次 GitHub
 
-> GitHub → Settings → Developer settings → Personal access tokens → **Fine-grained tokens**
-> → 只授权 `huijia-26ib4-ledger` 这个仓库 → Permissions 里给 **Contents: Read and write** → 生成后复制。
+每个能写的页面（记账台、出纳台）右下角「设置」里填一个 Token，只存那台设备，之后不再问。
 
-## 国内访问
+拿 Token：GitHub → Settings → Developer settings → Personal access tokens →
+**Fine-grained tokens** → Generate new token：
 
-`*.github.io` 在国内时通时不通（有时被 DNS 污染）。班里同学都在国内，所以建议加一层
-**Cloudflare**（免费）或者干脆把域名解析到 Cloudflare Pages，走 CF 的节点。
+- Repository access：只选 `huijia-26ib4-ledger`
+- Permissions → Contents：**Read and write**
+- 生成后复制 `github_pat_…`，粘进去保存
 
-## 买域名（越便宜越好）
+## 改密码
 
-最省的做法：**只买一年，用完不续**。
+- 出纳密码：`/admin.html` → 账本设置 → 改出纳密码 → 保存即生效。
+- 记账密码：改 `data.json` 里的 `adminPasswordHash`（SHA-256）。
+  算一行：`printf '%s' 新密码 | shasum -a 256`
+- 老师密码：同样改 `teacherPasswordHash`。
 
-| 后缀 | 首年参考价 | 续费参考价 | 说明 |
-| --- | --- | --- | --- |
-| `.top` | ¥1–9 | ≈¥29/年 | 常年有 1 元档，最便宜 |
-| `.xyz` | ¥8–25 | ≈¥75/年 | 首年便宜，续费贵 |
-| `.com` | ¥55–85 | ≈¥75/年 | 最稳，但不便宜 |
+密码只是防误入的软闸，真正拦住乱改的是 Token——只有记账人和出纳的手机上有。
 
-> 价格以注册页结算为准，各家活动一直在变。买之前把「首年价 / 续费价」都看清楚。
+## 加人 / 退费
 
-**在哪买**：阿里云（万网）、腾讯云（DNSPod）、Spaceship。三家都能实名认证，学生可用身份证。
+- 加人：记账台「+ 加一个同学」，填应缴。
+- 谁还没交：把「实缴」改成 0，他在全班页面上会变成红色「待缴」。
+- 退班费：把这笔记成一条支出，类别「退费」，负数金额不支持，就记正数支出。
 
-1. 打开 [阿里云域名注册](https://wanwang.aliyun.com/domain/) 或 [腾讯云域名](https://buy.cloud.tencent.com/domain)
-2. 搜 `hj26ib4.top`（或 `huijia26ib4.top`、`26ib4.top`，这几个 2026-11-28 查都是空的）
-3. 下单 → 实名认证（1 个工作日内）→ 解析生效
+## 出问题
 
-## 把域名接到站点上
+| 现象 | 怎么弄 |
+| --- | --- |
+| 底部一直「没同步上」 | 检查网络；Token 过期或权限不够就重新生成一个填进去 |
+| 页面打开是旧数据 | 等 1 分钟（Pages 要构建）；硬刷新 |
+| 老师看到的是昨天的 | 同上，或让他下拉刷新 |
+| 国内打不开 / 很慢 | GitHub 的 IP 在国内不稳。要彻底解决就套 Cloudflare 免费 CDN |
+| 想回到某一版账目 | 每次同步都是一个 git commit，在 GitHub 的提交历史里能翻回来 |
 
-### 方案 A：Cloudflare（推荐，免费，国内也能开）
+## 以后真的想换托管
 
-1. 注册 [Cloudflare](https://dash.cloudflare.com/sign-up)（免费）
-2. **Add a site** → 填你的域名 → 选 Free 计划
-3. Cloudflare 给你两条 NS（形如 `xxx.ns.cloudflare.com`），去域名注册商那把它改成这两条
-4. 等 10 分钟–24 小时生效，Cloudflare 显示 Active
-5. **Workers & Pages → Create → Pages → Connect to Git** → 选 `huijia-26ib4-ledger` 仓库
-   - Framework preset：`None`
-   - Build command：留空
-   - Build output directory：`/`
-6. 部署完，在 Pages 项目里 **Custom domains → Set up a domain** → 填 `hj26ib4.top`
-7. 完事：`https://hj26ib4.top` 就是班费账本，全球 CDN，不用备案
+站点是纯静态的，任何静态托管都能放（Cloudflare Pages、Vercel、对象存储）。换的时候：
 
-### 方案 B：直接指向 GitHub Pages
+1. 新平台导入这个仓库，构建命令留空，输出目录 `/`
+2. 绑 `hj26ib4.cn`
+3. 解析改成新平台给的地址
 
-1. 仓库根目录放一个 `CNAME` 文件，内容一行：`hj26ib4.top`
-2. DNS 里加一条 `CNAME`：`www` → `jarrettchen888.github.io`
-   （根域名要加 4 条 A 记录指向 `185.199.108.153` `.109.153` `.110.153` `.111.153`）
-3. 仓库 Settings → Pages → Custom domain 填 `hj26ib4.top` → 勾上 Enforce HTTPS
-
-代价：GitHub 的 IP 在国内经常连不上，不如方案 A 稳。
-
-## 每天怎么用
-
-- **出纳**：`cashier.html` → 记支出 / 记收款 → 提交给记账人。1 分钟。
-- **记账人**：`admin.html` → 看待确认 → 确认入账 → 自动发布。全班 1 分钟后看到。
-- **老师**：`teacher.html` → 随时查，只看不改。
+代码不用改一行。
