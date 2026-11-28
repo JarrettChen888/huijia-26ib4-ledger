@@ -7,7 +7,7 @@
     "term": "2026–2027 学年 · 第一学期",
     "perCapita": 100,
     "treasurer": "陈锐豪",
-    "updated": "2026-11-28T06:44:36+00:00",
+    "updated": "2026-11-28T14:45:47+08:00",
     "privacy": "full",
     "repo": "JarrettChen888/huijia-26ib4-ledger",
     "adminPasswordHash": "dc975a2e7870c49eef8bd529ba86f81ce6bd345b0918ceb08bf626003a67109d",
@@ -340,16 +340,5 @@
       "note": ""
     }
   ],
-  "expenses": [
-    {
-      "id": "e1p2l7129",
-      "src": "p01n0a559",
-      "date": "2026-11-28",
-      "title": "班级绿植 2 盆（窗台）",
-      "amount": 58,
-      "category": "班级用品",
-      "payer": "王浩涵",
-      "note": ""
-    }
-  ]
+  "expenses": []
 }

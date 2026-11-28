@@ -1,0 +1,307 @@
+/* 26IB-4 班费 — 出纳台 */
+(function () {
+  'use strict';
+
+  var $ = function (s, r) { return (r || document).querySelector(s); };
+  var TOK_KEY = 'hj26ib4:cashier:token';
+  var UNLOCK_KEY = 'hj26ib4:cashier:unlocked';
+  var LOCAL_KEY = 'hj26ib4:cashier:draft';
+
+  var ledger = null;      // data.json
+  var remote = { items: [] };
+  var localNew = [];      // 还没提交的
+  var token = '';
+
+  function esc(s) {
+    return String(s == null ? '' : s).replace(/[&<>"']/g, function (ch) {
+      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch];
+    });
+  }
+  function num(n) { return (Number(n) || 0).toFixed(2); }
+  function today() {
+    var d = new Date(), p = function (x) { return String(x).padStart(2, '0'); };
+    return d.getFullYear() + '-' + p(d.getMonth() + 1) + '-' + p(d.getDate());
+  }
+  function uid() { return 'p' + Date.now().toString(36).slice(-6) + Math.floor(Math.random() * 90 + 10); }
+  function setMsg(t, k) { var el = $('#msg'); el.textContent = t; el.className = 'msg' + (k ? ' ' + k : ''); }
+
+  function sha256(str) {
+    var buf = new TextEncoder().encode(str);
+    return crypto.subtle.digest('SHA-256', buf).then(function (h) {
+      return Array.prototype.map.call(new Uint8Array(h), function (b) {
+        return b.toString(16).padStart(2, '0');
+      }).join('');
+    });
+  }
+  function b64utf8(str) {
+    var bytes = new TextEncoder().encode(str), bin = '';
+    for (var i = 0; i < bytes.length; i += 4096) {
+      bin += String.fromCharCode.apply(null, bytes.subarray(i, i + 4096));
+    }
+    return btoa(bin);
+  }
+
+  function saveLocal() {
+    try { localStorage.setItem(LOCAL_KEY, JSON.stringify(localNew)); } catch (e) {}
+  }
+
+  /* ---------- 渲染 ---------- */
+  function paidMap() {
+    var m = {};
+    (ledger.students || []).forEach(function (s) {
+      var due = Number(s.due) || 0, paid = Number(s.paid) || 0;
+      m[s.id] = { ok: due > 0 && paid >= due, name: s.name, due: due, paid: paid };
+    });
+    return m;
+  }
+  function pendingFor(studentId) {
+    return (remote.items || []).filter(function (it) {
+      return it.type === 'payment' && it.studentId === studentId;
+    }).length + localNew.filter(function (it) {
+      return it.type === 'payment' && it.studentId === studentId;
+    }).length;
+  }
+
+  function renderSummary() {
+    var income = 0, spent = 0, due = 0;
+    (ledger.students || []).forEach(function (s) {
+      income += Number(s.paid) || 0; due += Number(s.due) || 0;
+    });
+    (ledger.expenses || []).forEach(function (e) { spent += Number(e.amount) || 0; });
+    $('#sIn').textContent = '¥' + num(income);
+    $('#sOut').textContent = '¥' + num(spent);
+    $('#sBal').textContent = '¥' + num(income - spent);
+    $('#whoIs').textContent = (ledger.meta.cashier || '出纳') + ' · ' + (ledger.meta.class || '');
+    var n = (remote.items || []).length;
+    $('#inboxNote').textContent = n
+      ? '已提交 ' + n + ' 笔，等记账人确认后进正式账本'
+      : '还没有待确认的单子';
+  }
+
+  function renderStudents() {
+    var pm = paidMap();
+    var pend = {};
+    (remote.items || []).forEach(function (it) {
+      if (it.type === 'payment') pend[it.studentId] = (pend[it.studentId] || 0) + 1;
+    });
+    localNew.forEach(function (it) {
+      if (it.type === 'payment') pend[it.studentId] = (pend[it.studentId] || 0) + 1;
+    });
+    var paid = 0;
+    (ledger.students || []).forEach(function (s) { if (pm[s.id] && pm[s.id].ok) paid++; });
+    $('#paySub').textContent = '已缴 ' + paid + ' / ' + (ledger.students || []).length;
+
+    $('#stuList').innerHTML = (ledger.students || []).map(function (s) {
+      var info = pm[s.id] || { ok: false, due: 0 };
+      var p = pend[s.id] ? '<span class="s pend">待确认</span>'
+        : info.ok ? '<span class="s">已缴</span>'
+          : '<button type="button" data-pay="' + s.id + '">已收 ¥' + (Number(s.due) || 0) + '</button>';
+      return '<div class="stu"><span class="n">' + esc(s.name) + '</span>' + p + '</div>';
+    }).join('');
+  }
+
+  function renderPending() {
+    var host = $('#pendList');
+    $('#pendSub').textContent = localNew.length + ' 笔待提交';
+    $('#submit').disabled = !localNew.length;
+    if (!localNew.length) {
+      host.innerHTML = '<div class="empty2">还没有要提交的记录</div>';
+      return;
+    }
+    host.innerHTML = localNew.map(function (it) {
+      var isPay = it.type === 'payment';
+      return '<div class="item" data-id="' + it.id + '">' +
+        '<span class="i-n">' + esc(isPay ? (it.studentName + ' 班费') : it.title) +
+        '<small>' + esc(isPay ? ('收款 · ' + it.date) : ((it.category || '') + ' · ' + it.date)) + '</small></span>' +
+        '<input class="amt" type="number" inputmode="decimal" min="0" step="0.01" data-amt="' + it.id + '" value="' + (isPay ? it.paidAmount : it.amount) + '">' +
+        '<button class="x" type="button" data-del="' + it.id + '" aria-label="撤销">×</button>' +
+        '</div>';
+    }).join('');
+  }
+
+  function renderAll() { renderSummary(); renderStudents(); renderPending(); }
+
+  /* ---------- 事件 ---------- */
+  function bind() {
+    $('#eDate').value = today();
+    $('#ePayer').value = (ledger.meta.cashier && ledger.meta.cashier !== '出纳') ? ledger.meta.cashier : '';
+
+    $('#addExp').addEventListener('click', function () {
+      var amt = parseFloat($('#eAmt').value);
+      var title = $('#eTitle').value.trim();
+      if (!title) { setMsg('写清楚买了什么', 'err'); $('#eTitle').focus(); return; }
+      if (!(amt > 0)) { setMsg('金额要大于 0', 'err'); $('#eAmt').focus(); return; }
+      localNew.unshift({
+        id: uid(), type: 'expense', date: $('#eDate').value || today(),
+        title: title, amount: amt, category: $('#eCat').value,
+        by: $('#ePayer').value.trim() || '出纳',
+        note: $('#eNote').value.trim(), createdAt: new Date().toISOString()
+      });
+      $('#eTitle').value = ''; $('#eAmt').value = ''; $('#eNote').value = '';
+      saveLocal(); renderAll();
+      setMsg('已加入，最后点「提交给记账人」', 'ok');
+    });
+
+    $('#stuList').addEventListener('click', function (ev) {
+      var btn = ev.target.closest('[data-pay]');
+      if (!btn) return;
+      var id = btn.dataset.pay;
+      var s = (ledger.students || []).filter(function (x) { return x.id === id; })[0];
+      if (!s) return;
+      localNew.unshift({
+        id: uid(), type: 'payment', date: today(), studentId: s.id, studentName: s.name,
+        paidAmount: Number(s.due) || 0, createdAt: new Date().toISOString()
+      });
+      saveLocal(); renderAll();
+      setMsg('已加入，最后点「提交给记账人」', 'ok');
+    });
+
+    $('#pendList').addEventListener('input', function (ev) {
+      var inp = ev.target.closest('[data-amt]');
+      if (!inp) return;
+      var id = inp.dataset.amt;
+      localNew.forEach(function (it) {
+        if (it.id !== id) return;
+        if (it.type === 'payment') it.paidAmount = Number(inp.value) || 0;
+        else it.amount = Number(inp.value) || 0;
+      });
+      saveLocal();
+    });
+
+    $('#pendList').addEventListener('click', function (ev) {
+      var btn = ev.target.closest('[data-del]');
+      if (!btn) return;
+      localNew = localNew.filter(function (it) { return it.id !== btn.dataset.del; });
+      saveLocal(); renderAll();
+    });
+
+    $('#tabExp').addEventListener('click', function () { switchTab('exp'); });
+    $('#tabPay').addEventListener('click', function () { switchTab('pay'); });
+
+    $('#submit').addEventListener('click', submit);
+    $('#token').addEventListener('change', function () {
+      token = $('#token').value.trim();
+      if (token) localStorage.setItem(TOK_KEY, token);
+    });
+  }
+
+  function switchTab(which) {
+    var isExp = which === 'exp';
+    $('#tabExp').setAttribute('aria-selected', String(isExp));
+    $('#tabPay').setAttribute('aria-selected', String(!isExp));
+    $('#paneExp').classList.toggle('hide', !isExp);
+    $('#panePay').classList.toggle('hide', isExp);
+  }
+
+  /* ---------- 提交 ---------- */
+  function submit() {
+    if (!localNew.length) { setMsg('没有待提交的记录', 'err'); return; }
+    var tok = ($('#token').value || localStorage.getItem(TOK_KEY) || '').trim();
+    if (!tok) { setMsg('先填 GitHub Token（只填一次）', 'err'); $('#token').focus(); return; }
+    localStorage.setItem(TOK_KEY, tok);
+
+    var repo = ledger.meta.repo;
+    var api = 'https://api.github.com/repos/' + repo + '/contents/inbox.json';
+    var headers = {
+      Authorization: 'Bearer ' + tok,
+      Accept: 'application/vnd.github+json',
+      'Content-Type': 'application/json'
+    };
+    $('#submit').disabled = true;
+    setMsg('正在提交…');
+
+    function attempt(isRetry) {
+      return fetch(api + '?ref=main&t=' + Date.now(), { headers: headers, cache: 'no-store' })
+        .then(function (r) {
+          if (r.status === 404) return null;
+          if (!r.ok) return r.text().then(function (t) { throw new Error('读取 ' + r.status + ' ' + t.slice(0, 120)); });
+          return r.json();
+        })
+        .then(function (info) {
+          var remoteItems = [];
+          if (info && info.content) {
+            try {
+              var bin = atob(info.content.replace(/\s/g, ''));
+              var bytes = new Uint8Array(bin.length);
+              for (var i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+              remoteItems = (JSON.parse(new TextDecoder().decode(bytes)).items) || [];
+            } catch (e) { remoteItems = []; }
+          }
+          var seen = {};
+          remoteItems.forEach(function (it) { seen[it.id] = 1; });
+          var merged = remoteItems.concat(localNew.filter(function (it) { return !seen[it.id]; }));
+          var body = {
+            message: '出纳提交 · ' + new Date().toLocaleString('zh-CN', { hour12: false }),
+            content: b64utf8(JSON.stringify({ updated: new Date().toISOString(), items: merged }, null, 2)),
+            branch: 'main'
+          };
+          if (info && info.sha) body.sha = info.sha;
+          return fetch(api, { method: 'PUT', headers: headers, body: JSON.stringify(body) })
+            .then(function (r) {
+              if ((r.status === 409 || r.status === 422) && isRetry) return attempt(false);
+              if (!r.ok) return r.text().then(function (t) { throw new Error('提交 ' + r.status + ' ' + t.slice(0, 120)); });
+              return merged;
+            });
+        });
+    }
+
+    attempt(true).then(function (merged) {
+      remote.items = merged;
+      localNew = [];
+      saveLocal();
+      renderAll();
+      setMsg('已提交 · 记账人确认后入账', 'ok');
+    }).catch(function (err) {
+      setMsg('提交失败：' + err.message, 'err');
+    }).then(function () {
+      renderPending();
+    });
+  }
+
+  /* ---------- 启动 ---------- */
+  function unlockUI() {
+    $('#lock').classList.add('hide');
+    $('#app').classList.remove('hide');
+    $('#bar').classList.remove('hide');
+  }
+
+  function boot() {
+    Promise.all([
+      fetch('data.json?t=' + Date.now(), { cache: 'no-store' }).then(function (r) {
+        if (!r.ok) throw new Error('HTTP ' + r.status); return r.json();
+      }),
+      fetch('inbox.json?t=' + Date.now(), { cache: 'no-store' })
+        .then(function (r) { return r.ok ? r.json() : { items: [] }; })
+        .catch(function () { return { items: [] }; })
+    ]).then(function (res) {
+      ledger = res[0];
+      remote = res[1] || { items: [] };
+      try { localNew = JSON.parse(localStorage.getItem(LOCAL_KEY) || '[]') || []; } catch (e) { localNew = []; }
+      $('#token').value = localStorage.getItem(TOK_KEY) || '';
+      bind();
+      renderAll();
+      if (sessionStorage.getItem(UNLOCK_KEY) === '1') unlockUI();
+    }).catch(function (err) {
+      $('#lock').innerHTML = '<p style="color:#b3302a">数据读不出来：' + esc(err.message) + '</p>';
+    });
+  }
+
+  $('#lockForm').addEventListener('submit', function (ev) {
+    ev.preventDefault();
+    var pw = $('#pw').value;
+    if (!pw || !ledger) return;
+    var hash = (ledger.meta && ledger.meta.cashierPasswordHash) || '';
+    sha256(pw).then(function (h) {
+      if (h === hash || !hash) {
+        sessionStorage.setItem(UNLOCK_KEY, '1');
+        unlockUI();
+        $('#pw').value = '';
+      } else {
+        $('#pw').value = '';
+        $('#pw').placeholder = '密码不对，再试一次';
+      }
+    }).catch(function (err) { $('#pw').placeholder = err.message; });
+  });
+
+  boot();
+})();

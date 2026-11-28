@@ -57,6 +57,13 @@
   .msg.err{color:var(--due)} .msg.ok{color:var(--paid)}
   .banner{background:var(--hi);color:#111;font-size:12.5px;padding:9px 12px;border-radius:8px;margin-top:14px;display:none}
   .banner.on{display:block}
+  .pitem{display:flex;align-items:center;gap:12px;padding:11px 0;border-bottom:1px solid var(--line);flex-wrap:wrap}
+  .pitem .pi-main{flex:1;min-width:150px;font-size:13.5px}
+  .pitem .pi-main small{display:block;color:var(--muted);font-size:11.5px;margin-top:2px}
+  .pitem .pi-act{display:flex;gap:6px}
+  .pitem .pi-act button{border:1px solid var(--line-2);background:#fff;border-radius:7px;padding:5px 10px;font-size:12px;cursor:pointer}
+  .pitem .pi-act button.ok{background:var(--hi);border-color:#e0d600;color:#111}
+  .empty3{color:var(--muted);font-size:12.5px;padding:10px 0}
   #lock{max-width:360px;margin:12vh auto;text-align:center}
   #lock img{width:64px;margin:0 auto 14px}
   #lock h1{font-size:19px;font-weight:600;margin:0 0 4px}
@@ -96,6 +103,12 @@
     <div class="banner" id="draftBanner">
       有还没发布的修改 · 点右下角 <b>发布到公网</b> 让全班看到
     </div>
+
+    <section class="card" id="pendCard">
+      <h3>待确认 · 出纳提交 <span class="sub" id="pendSub">0 笔</span></h3>
+      <div id="pendList"></div>
+      <p class="note">确认后才会进正式账本。退回等于告诉出纳「这笔不算」，让他改。</p>
+    </section>
 
     <section class="card">
       <h3>本期概况 <span class="sub" id="stamp">—</span></h3>
@@ -154,6 +167,8 @@
         <label class="f"><span>班级</span><input id="setClass"></label>
         <label class="f"><span>学年 / 学期</span><input id="setTerm"></label>
         <label class="f"><span>记账人</span><input id="setTreasurer"></label>
+        <label class="f"><span>出纳</span><input id="setCashier" placeholder="负责收钱和花钱的人"></label>
+        <label class="f"><span>改出纳密码</span><input id="setCashierPw" type="text" placeholder="留空不改"></label>
         <label class="f"><span>每人应缴（元）</span><input id="setPer" type="number" min="0" step="10"></label>
         <label class="f"><span>姓名公开展示</span>
           <select id="setPrivacy">

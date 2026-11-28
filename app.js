@@ -77,6 +77,17 @@
     $('#totalCount').textContent = c.students.length;
     $('#updatedAt').textContent = clock(m.updated) + ' 更新';
 
+    var pend = (state.inbox || []).length;
+    var note = $('#pendingNote');
+    if (note) {
+      if (pend) {
+        note.hidden = false;
+        note.innerHTML = '出纳已提交 <b>' + pend + '</b> 笔，等记账人确认后入账';
+      } else { note.hidden = true; }
+    }
+    if (m.cashier) { var cw = $('#cashierLink'); if (cw) cw.textContent = m.cashier; }
+    if (m.teacher) { var tl = $('#teacherLink'); if (tl) tl.textContent = m.teacher; }
+
     var pct = c.students.length ? Math.round(c.paidCount / c.students.length * 100) : 0;
     $('#progBar').style.width = pct + '%';
 
@@ -95,6 +106,15 @@
 
   function flowRows(c) {
     var rows = [];
+    (state.inbox || []).forEach(function (it) {
+      var isPay = it.type === 'payment';
+      rows.push({
+        type: isPay ? 'in' : 'out', pending: true, date: it.date,
+        title: isPay ? ((it.studentName || '同学') + ' 缴班费') : (it.title || '出纳提交'),
+        sub: ['待记账确认', it.category || '', isPay ? ('已收 ¥' + fmtInt(it.paidAmount || 0)) : (it.by || '出纳')].filter(Boolean).join(' · '),
+        amount: Number(isPay ? it.paidAmount : it.amount) || 0
+      });
+    });
     if (c.income > 0) {
       var dates = c.students.map(function (s) { return s.date; }).filter(Boolean).sort();
       var latest = dates[dates.length - 1] || (state.data.meta || {}).updated || '';
@@ -139,9 +159,10 @@
     host.innerHTML = rows.map(function (r) {
       var d = md(r.date);
       var sign = r.type === 'in' ? '+' : '−';
-      return '<div class="row">' +
+      return '<div class="row' + (r.pending ? ' pend' : '') + '">' +
         '<div class="d"><b>' + d.d + '</b>' + d.y + '</div>' +
-        '<div class="t">' + esc(r.title) + (r.sub ? '<small>' + esc(r.sub) + '</small>' : '') + '</div>' +
+        '<div class="t">' + esc(r.title) + (r.pending ? '<span class="tag">待确认</span>' : '') +
+        (r.sub ? '<small>' + esc(r.sub) + '</small>' : '') + '</div>' +
         '<div class="a ' + (r.type === 'in' ? 'in' : 'out') + '">' + sign + fmt(r.amount) + '</div>' +
         '</div>';
     }).join('');
@@ -252,10 +273,17 @@
 
   /* ---------- 启动 ---------- */
 
-  fetch('data.json', { cache: 'no-store' })
-    .then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
-    .then(function (d) {
-      state.data = d;
+  Promise.all([
+    fetch('data.json?t=' + Date.now(), { cache: 'no-store' }).then(function (r) {
+      if (!r.ok) throw new Error('HTTP ' + r.status); return r.json();
+    }),
+    fetch('inbox.json?t=' + Date.now(), { cache: 'no-store' })
+      .then(function (r) { return r.ok ? r.json() : { items: [] }; })
+      .catch(function () { return { items: [] }; })
+  ])
+    .then(function (res) {
+      state.data = res[0];
+      state.inbox = (res[1] && res[1].items) || [];
       bind();
       renderAll();
     })

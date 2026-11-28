@@ -1,0 +1,158 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<title>出纳台 · 26IB-4 班费</title>
+<meta name="theme-color" content="#0c0c0c">
+<link rel="icon" href="assets/favicon.png">
+<link rel="stylesheet" href="style.css">
+<style>
+  body{background:#f2f0e8}
+  .adm-top{background:var(--ink);color:#fff;padding:16px 0}
+  .adm-top .wrap{display:flex;align-items:center;gap:11px}
+  .adm-top img{width:32px;height:32px;filter:invert(1)}
+  .adm-top b{font-size:14.5px;font-weight:600}
+  .adm-top .role{font-size:10.5px;letter-spacing:.14em;color:var(--hi);border:1px solid rgba(255,241,0,.4);border-radius:99px;padding:1px 7px}
+  .adm-top a{margin-left:auto;font-size:12px;color:rgba(255,255,255,.72);text-decoration:none;border-bottom:1px solid rgba(255,255,255,.3)}
+  main{padding-bottom:130px}
+  .card{background:#fff;border:1px solid var(--line);border-radius:var(--r);padding:16px;margin-top:16px}
+  .card h3{margin:0 0 12px;font-size:13.5px;font-weight:600;display:flex;align-items:center;gap:8px}
+  .card h3:before{content:"";width:8px;height:8px;background:var(--hi);border:1px solid #dfd300}
+  .card h3 .sub{margin-left:auto;font-size:11px;color:var(--muted);font-weight:400}
+  .tabs{display:flex;gap:6px;margin:16px 0 0}
+  .tab{flex:1;border:1px solid var(--line-2);background:#fff;border-radius:9px;padding:10px;font-size:13px;cursor:pointer}
+  .tab[aria-selected="true"]{background:var(--ink);color:#fff;border-color:var(--ink)}
+  label.f{display:block;font-size:11.5px;color:var(--muted);margin-bottom:10px}
+  label.f span{display:block;margin-bottom:4px;letter-spacing:.04em}
+  input,select,textarea{width:100%;border:1px solid var(--line-2);background:#fff;border-radius:8px;padding:9px 11px;font:inherit;font-size:14px;color:var(--ink);outline:none}
+  input:focus,select:focus{border-color:var(--ink)}
+  .row2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  .btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;border:1px solid var(--ink);background:var(--ink);color:#fff;border-radius:9px;padding:11px 16px;font-size:14px;cursor:pointer}
+  .btn.ghost{background:#fff;color:var(--ink)}
+  .btn.hi{background:var(--hi);color:#111;border-color:#e0d600}
+  .btn.sm{padding:7px 12px;font-size:12.5px;border-radius:8px}
+  .btn:disabled{opacity:.45}
+  .stu{display:flex;align-items:center;gap:10px;padding:10px 2px;border-bottom:1px solid var(--line)}
+  .stu .n{font-size:14px;flex:1;min-width:0}
+  .stu .s{font-size:11.5px;color:var(--paid);white-space:nowrap}
+  .stu .s.no{color:var(--due)}
+  .stu .s.pend{color:#a98a00}
+  .stu button{border:1px solid var(--line-2);background:#fff;border-radius:7px;padding:5px 10px;font-size:12px;cursor:pointer}
+  .stu button:hover{background:#f4f1e7}
+  .item{display:flex;align-items:center;gap:10px;padding:11px 0;border-bottom:1px dashed var(--line)}
+  .item .i-n{flex:1;min-width:0;font-size:13.5px}
+  .item .i-n small{display:block;font-size:11px;color:var(--muted)}
+  .item input.amt{width:84px;text-align:right;padding:6px 8px;font-size:13px}
+  .item .x{border:0;background:transparent;color:var(--muted);font-size:15px;cursor:pointer;padding:4px 6px;border-radius:5px}
+  .item .x:hover{background:#f6e3e0;color:var(--due)}
+  .bar-fixed{position:fixed;left:0;right:0;bottom:0;background:rgba(242,240,232,.96);backdrop-filter:blur(8px);border-top:1px solid var(--line-2);padding:12px 0;z-index:9}
+  .bar-fixed .wrap{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+  .msg{margin-left:auto;font-size:11.5px;color:var(--muted)}
+  .msg.err{color:var(--due)}.msg.ok{color:var(--paid)}
+  #lock{max-width:360px;margin:12vh auto;text-align:center}
+  #lock img{width:62px;margin:0 auto 14px}
+  #lock h1{font-size:19px;font-weight:600;margin:0 0 4px}
+  #lock p{font-size:12.5px;color:var(--muted);margin:0 0 22px}
+  .hide{display:none!important}
+  .empty2{padding:20px 0;color:var(--muted);font-size:12.5px;text-align:center}
+  .note{font-size:11px;color:var(--muted);line-height:1.6;margin:10px 0 0}
+  .kbd{font-family:ui-monospace,Menlo,monospace;font-size:11px;background:#f0ede3;border:1px solid var(--line);border-radius:4px;padding:1px 5px}
+  .stat3{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;text-align:left}
+  .stat3 div b{display:block;font-size:17px;font-weight:500;letter-spacing:-.01em}
+  .stat3 div span{font-size:10.5px;color:var(--muted);letter-spacing:.06em}
+</style>
+</head>
+<body>
+
+<div class="adm-top">
+  <div class="wrap">
+    <img src="assets/crest-420.png" alt="">
+    <b>出纳台</b><span class="role">收钱 / 支出</span>
+    <a href="index.html">← 返回账本</a>
+  </div>
+</div>
+
+<main class="wrap">
+
+  <section id="lock">
+    <img src="assets/crest-420.png" alt="">
+    <h1>出纳台</h1>
+    <p>这里只做出纳该做的事：记支出、记收款、提交给记账人</p>
+    <form id="lockForm">
+      <input id="pw" type="password" placeholder="输入出纳密码" autocomplete="current-password" style="text-align:center">
+      <button class="btn" style="width:100%;margin-top:10px">进入</button>
+    </form>
+    <p style="margin-top:14px">记账人的后台是 <a href="admin.html">记账台</a></p>
+  </section>
+
+  <div id="app" class="hide">
+
+    <section class="card">
+      <h3>本期概况 <span class="sub" id="whoIs">—</span></h3>
+      <div class="stat3">
+        <div><b id="sIn">—</b><span>已收</span></div>
+        <div><b id="sOut">—</b><span>已支</span></div>
+        <div><b id="sBal">—</b><span>结余</span></div>
+      </div>
+      <p class="note" id="inboxNote">—</p>
+    </section>
+
+    <div class="tabs" role="tablist">
+      <button class="tab" role="tab" id="tabExp" aria-selected="true">记一笔支出</button>
+      <button class="tab" role="tab" id="tabPay" aria-selected="false">记收款</button>
+    </div>
+
+    <section class="card" id="paneExp">
+      <h3>支出信息</h3>
+      <div class="row2">
+        <label class="f"><span>日期</span><input id="eDate" type="date"></label>
+        <label class="f"><span>金额（元）</span><input id="eAmt" type="number" inputmode="decimal" min="0" step="0.01" placeholder="0.00"></label>
+      </div>
+      <label class="f"><span>用途</span><input id="eTitle" placeholder="买了什么 / 花在哪"></label>
+      <div class="row2">
+        <label class="f"><span>类别</span>
+          <select id="eCat">
+            <option>班级活动</option><option>班级用品</option><option>打印物料</option>
+            <option>饮水零食</option><option>奖品</option><option>交通</option><option>其他</option>
+          </select>
+        </label>
+        <label class="f"><span>经办人</span><input id="ePayer" placeholder="谁去买的"></label>
+      </div>
+      <label class="f"><span>备注 / 凭证</span><input id="eNote" placeholder="小票放哪了、和谁一起"></label>
+      <button class="btn" id="addExp" type="button" style="width:100%">加入待提交</button>
+    </section>
+
+    <section class="card hide" id="panePay">
+      <h3>名单 <span class="sub" id="paySub">—</span></h3>
+      <div id="stuList"></div>
+      <p class="note">点「已收」= 记一笔收款，默认按应缴金额；金额不对可以到最后一步改。</p>
+    </section>
+
+    <section class="card">
+      <h3>待提交 <span class="sub" id="pendSub">0 笔</span></h3>
+      <div id="pendList"><div class="empty2">还没有要提交的记录</div></div>
+    </section>
+
+    <section class="card">
+      <h3>提交</h3>
+      <label class="f"><span>GitHub Token（只存这台设备，第一次要填）</span>
+        <input id="token" type="password" placeholder="ghp_… 或 github_pat_…" autocomplete="off">
+      </label>
+      <p class="note">提交后，记账人在记账台看到「待确认」，点确认才进正式账本。你改不了已经入账的历史记录，这是故意的。</p>
+    </section>
+
+  </div>
+</main>
+
+<div class="bar-fixed hide" id="bar">
+  <div class="wrap">
+    <button class="btn hi" id="submit" type="button">提交给记账人</button>
+    <span class="msg" id="msg">—</span>
+  </div>
+</div>
+
+<script src="cashier.js"></script>
+</body>
+</html>

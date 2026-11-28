@@ -11,6 +11,8 @@
 
   var server = null;   // 线上版本
   var data = null;     // 当前编辑版本
+  var inbox = { items: [] };   // 出纳提交的待确认
+  var serverInbox = { items: [] };
   var dirty = false;
 
   function fmt(n) { return (Number(n) || 0).toFixed(2); }
@@ -95,16 +97,38 @@
     }).join('');
   }
 
+  function renderPending() {
+    var list = (inbox.items || []);
+    $('#pendSub').textContent = list.length + ' 笔待确认';
+    var host = $('#pendList');
+    if (!list.length) {
+      host.innerHTML = '<div class="empty3">出纳还没提交新单子。</div>';
+      return;
+    }
+    host.innerHTML = list.map(function (it) {
+      var isPay = it.type === 'payment';
+      var main = isPay ? ((it.studentName || '同学') + ' 缴班费') : (it.title || '支出');
+      var meta = [it.date, isPay ? ('¥' + fmt(it.paidAmount)) : ((it.category || '') + ' · ¥' + fmt(it.amount)),
+        it.by || '出纳', it.note || ''].filter(Boolean).join(' · ');
+      return '<div class="pitem" data-id="' + it.id + '">' +
+        '<div class="pi-main"><b>' + esc(main) + '</b><small>' + esc(meta) + '</small></div>' +
+        '<div class="pi-act"><button class="ok" type="button" data-ok="' + it.id + '">确认入账</button>' +
+        '<button type="button" data-no="' + it.id + '">退回</button></div></div>';
+    }).join('');
+  }
+
   function renderSettings() {
     var m = data.meta || {};
     $('#setClass').value = m.class || '';
     $('#setTerm').value = m.term || '';
     $('#setTreasurer').value = m.treasurer || '';
+    var cw = $('#setCashier'); if (cw) cw.value = m.cashier || '';
     $('#setPer').value = m.perCapita == null ? '' : m.perCapita;
     $('#setPrivacy').value = m.privacy === 'masked' ? 'masked' : 'full';
   }
 
   function renderAll() {
+    renderPending();
     renderStudents();
     renderExpenses();
     renderSettings();
@@ -123,7 +147,7 @@
     clearTimeout(saveTimer);
     saveTimer = setTimeout(function () {
       try {
-        localStorage.setItem(DRAFT_KEY, JSON.stringify({ at: Date.now(), data: data }));
+        localStorage.setItem(DRAFT_KEY, JSON.stringify({ at: Date.now(), data: data, inbox: inbox }));
       } catch (e) { /* 存不下就算了 */ }
     }, 400);
   }
@@ -180,6 +204,21 @@
           ? (el.value === '' ? '' : Number(el.value))
           : el.value;
         refreshSummary();
+        markDirty();
+      });
+    });
+    $('#setCashier').addEventListener('input', function () {
+      data.meta.cashier = $('#setCashier').value.trim();
+      markDirty();
+    });
+    $('#setCashierPw').addEventListener('change', function () {
+      var v = $('#setCashierPw').value.trim();
+      if (!v) return;
+      if (v.length < 4) { alert('密码至少 4 位'); return; }
+      sha256(v).then(function (h) {
+        data.meta.cashierPasswordHash = h;
+        $('#setCashierPw').value = '';
+        setMsg('出纳密码已改，发布后生效', 'ok');
         markDirty();
       });
     });
@@ -255,54 +294,57 @@
   }
 
   /* ---------- 发布 ---------- */
-  function publish() {
-    var token = ($('#token').value || localStorage.getItem(TOK_KEY) || '').trim();
-    if (!token) {
-      setMsg('先填 GitHub Token', 'err');
-      $('#token').focus();
-      return Promise.resolve();
-    }
-    localStorage.setItem(TOK_KEY, token);
-
-    data.meta.updated = new Date().toISOString().replace(/\.\d+Z$/, '+00:00');
-    var repo = data.meta.repo;
-    if (!repo) { setMsg('data.json 里缺少 meta.repo', 'err'); return Promise.resolve(); }
-
-    var api = 'https://api.github.com/repos/' + repo + '/contents/data.json';
+  function pushJSON(path, obj, token, message) {
+    var api = 'https://api.github.com/repos/' + data.meta.repo + '/contents/' + path;
     var headers = {
       Authorization: 'Bearer ' + token,
       Accept: 'application/vnd.github+json',
       'Content-Type': 'application/json'
     };
-    setMsg('正在上传…', '');
-    $$('#publish,#quickPub').forEach(function (b) { b.disabled = true; });
-
     function attempt(retry) {
       return fetch(api + '?ref=main&t=' + Date.now(), { headers: headers, cache: 'no-store' })
         .then(function (r) {
           if (r.status === 404) return null;
-          if (!r.ok) return r.text().then(function (t) { throw new Error('读取 ' + r.status + ' ' + t.slice(0, 140)); });
+          if (!r.ok) return r.text().then(function (t) { throw new Error(path + ' 读取 ' + r.status + ' ' + t.slice(0, 120)); });
           return r.json();
         })
         .then(function (info) {
-          var body = {
-            message: '更新班费账本 · ' + new Date().toLocaleString('zh-CN', { hour12: false }),
-            content: b64utf8(JSON.stringify(data, null, 2)),
-            branch: 'main'
-          };
+          var body = { message: message, content: b64utf8(JSON.stringify(obj, null, 2)), branch: 'main' };
           if (info && info.sha) body.sha = info.sha;
           return fetch(api, { method: 'PUT', headers: headers, body: JSON.stringify(body) })
             .then(function (r) {
               if ((r.status === 409 || r.status === 422) && retry) return attempt(false);
-              if (!r.ok) return r.text().then(function (t) { throw new Error('写入 ' + r.status + ' ' + t.slice(0, 140)); });
+              if (!r.ok) return r.text().then(function (t) { throw new Error(path + ' 写入 ' + r.status + ' ' + t.slice(0, 120)); });
               return r.json();
             });
         });
     }
+    return attempt(true);
+  }
 
-    return attempt(true)
+  function publish() {
+    var token = ($('#token').value || localStorage.getItem(TOK_KEY) || '').trim();
+    if (!token) {
+      setMsg('先填 GitHub Token，改的东西还在本机', 'err');
+      $('#token').focus();
+      return Promise.resolve();
+    }
+    localStorage.setItem(TOK_KEY, token);
+    if (!data.meta.repo) { setMsg('data.json 里缺少 meta.repo', 'err'); return Promise.resolve(); }
+
+    var stamp = new Date().toISOString().replace(/\.\d+Z$/, '+00:00');
+    data.meta.updated = stamp;
+    var cleanInbox = { updated: stamp, items: (inbox.items || []).filter(function (it) { return !it.confirmed; }) };
+
+    setMsg('正在上传…', '');
+    $$('#publish,#quickPub').forEach(function (b) { b.disabled = true; });
+
+    return pushJSON('data.json', data, token, '记账：更新班费账本')
+      .then(function () { return pushJSON('inbox.json', cleanInbox, token, '记账：清理已确认的单子'); })
       .then(function () {
         server = JSON.parse(JSON.stringify(data));
+        serverInbox = JSON.parse(JSON.stringify(cleanInbox));
+        inbox = JSON.parse(JSON.stringify(cleanInbox));
         dirty = false;
         clearDraft();
         renderAll();
@@ -314,6 +356,44 @@
       .then(function () {
         $$('#publish,#quickPub').forEach(function (b) { b.disabled = false; });
       });
+  }
+
+  function confirmItem(id) {
+    var it = (inbox.items || []).filter(function (x) { return x.id === id; })[0];
+    if (!it) return;
+    if (it.type === 'payment') {
+      var st = (data.students || []).filter(function (s) {
+        return s.id === it.studentId || s.name === it.studentName;
+      })[0];
+      if (!st) { setMsg('名单里找不到 ' + (it.studentName || ''), 'err'); return; }
+      st.paid = Number(it.paidAmount) || Number(st.due) || 0;
+      st.date = it.date || today();
+      st.method = '出纳收款';
+    } else {
+      if (!(data.expenses || []).some(function (e) { return e.src === it.id; })) {
+        data.expenses = data.expenses || [];
+        data.expenses.unshift({
+          id: uid('e'), src: it.id, date: it.date || today(), title: it.title || '支出',
+          amount: Number(it.amount) || 0, category: it.category || '其他',
+          payer: it.by || '', note: it.note || ''
+        });
+      }
+    }
+    inbox.items = (inbox.items || []).filter(function (x) { return x.id !== id; });
+    dirty = true;
+    renderAll();
+    saveDraft();
+    setMsg('已入账，正在发布…');
+    publish();
+  }
+
+  function rejectItem(id) {
+    inbox.items = (inbox.items || []).filter(function (x) { return x.id !== id; });
+    dirty = true;
+    renderAll();
+    saveDraft();
+    setMsg('已退回，正在发布…');
+    publish();
   }
 
   /* ---------- 导入导出 ---------- */
@@ -355,12 +435,22 @@
     var draft = null;
     try { draft = draftRaw ? JSON.parse(draftRaw) : null; } catch (e) { draft = null; }
 
-    fetch('data.json', { cache: 'no-store' })
-      .then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
-      .then(function (d) {
+    Promise.all([
+      fetch('data.json?t=' + Date.now(), { cache: 'no-store' }).then(function (r) {
+        if (!r.ok) throw new Error('HTTP ' + r.status); return r.json();
+      }),
+      fetch('inbox.json?t=' + Date.now(), { cache: 'no-store' })
+        .then(function (r) { return r.ok ? r.json() : { items: [] }; })
+        .catch(function () { return { items: [] }; })
+    ])
+      .then(function (res) {
+        var d = res[0], ib = res[1] || { items: [] };
         server = d;
+        inbox = JSON.parse(JSON.stringify(ib));
+        serverInbox = JSON.parse(JSON.stringify(ib));
         if (draft && draft.data && JSON.stringify(draft.data) !== JSON.stringify(d)) {
           data = draft.data;
+          if (draft.inbox) inbox = draft.inbox;
           dirty = true;
           renderAll();
           $('#draftBanner').classList.add('on');
@@ -380,6 +470,12 @@
   }
 
   function bindAll() {
+    $('#pendList').addEventListener('click', function (ev) {
+      var ok = ev.target.closest('[data-ok]');
+      if (ok) return confirmItem(ok.dataset.ok);
+      var no = ev.target.closest('[data-no]');
+      if (no && confirm('退回这笔？出纳要重新提交。')) rejectItem(no.dataset.no);
+    });
     bindTable('stuBody', 'students');
     bindTable('expBody', 'expenses');
     bindSettings();
@@ -389,7 +485,7 @@
     $('#publish').addEventListener('click', publish);
     $('#quickPub').addEventListener('click', publish);
     $('#quickSave').addEventListener('click', function () {
-      localStorage.setItem(DRAFT_KEY, JSON.stringify({ at: Date.now(), data: data }));
+      localStorage.setItem(DRAFT_KEY, JSON.stringify({ at: Date.now(), data: data, inbox: inbox }));
       setMsg('已保存到这台设备', 'ok');
     });
     $('#download').addEventListener('click', download);
@@ -400,6 +496,7 @@
     $('#reset').addEventListener('click', function () {
       if (!confirm('丢弃所有没发布的修改，回到线上版本？')) return;
       data = JSON.parse(JSON.stringify(server));
+      inbox = JSON.parse(JSON.stringify(serverInbox));
       dirty = false;
       clearDraft();
       renderAll();
