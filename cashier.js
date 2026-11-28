@@ -152,7 +152,6 @@
   /* ---------- 事件 ---------- */
   function bind() {
     $('#eDate').value = today();
-    $('#ePayer').value = (ledger.meta.cashier && ledger.meta.cashier !== '出纳') ? ledger.meta.cashier : '';
 
     $('#eShot').addEventListener('change', function (ev) {
       var f = ev.target.files && ev.target.files[0];
@@ -176,7 +175,7 @@
       localNew.unshift({
         id: uid(), type: 'expense', date: $('#eDate').value || today(),
         title: title, amount: amt, category: $('#eCat').value,
-        by: $('#ePayer').value.trim() || '出纳',
+        by: (ledger.meta && ledger.meta.cashier && ledger.meta.cashier !== '出纳') ? ledger.meta.cashier : '出纳',
         note: $('#eNote').value.trim(), createdAt: new Date().toISOString(),
         receiptData: shotData
       });
