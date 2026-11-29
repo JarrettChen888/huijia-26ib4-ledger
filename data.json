@@ -7,7 +7,7 @@
     "term": "2026–2027 学年 · 第一学期",
     "perCapita": 100,
     "treasurer": "陈锐豪",
-    "updated": "2026-11-29T16:06:22+08:00",
+    "updated": "2026-11-29T15:39:24+00:00",
     "privacy": "masked",
     "repo": "JarrettChen888/huijia-26ib4-ledger",
     "adminPasswordHash": "47012d6a8e8c18e60526a997caabc66257cac6b3457b51186968fc68c9c48673",
@@ -312,9 +312,9 @@
       "name": "戴子恩",
       "gender": "女",
       "due": 100,
-      "paid": 0,
-      "date": "",
-      "method": "微信",
+      "paid": 100,
+      "date": "2026-11-29",
+      "method": "出纳收款",
       "note": ""
     },
     {
