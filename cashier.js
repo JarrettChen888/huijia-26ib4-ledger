@@ -191,6 +191,8 @@
       var id = btn.dataset.pay;
       var s = (ledger.students || []).filter(function (x) { return x.id === id; })[0];
       if (!s) return;
+      var info = paidMap()[id];
+      if (info && info.ok) { setMsg(s.name + ' 已经缴过了', 'ok'); return; }
       localNew.unshift({
         id: uid(), type: 'payment', date: today(), studentId: s.id, studentName: s.name,
         paidAmount: Number(s.due) || 0, createdAt: new Date().toISOString()
