@@ -392,6 +392,15 @@
         return s.id === it.studentId || s.name === it.studentName;
       })[0];
       if (!st) { setMsg('名单里找不到 ' + (it.studentName || ''), 'err'); return; }
+      if (Number(st.paid) >= Number(st.due)) {
+        inbox.items = (inbox.items || []).filter(function (x) { return x.id !== id; });
+        dirty = true;
+        renderAll();
+        saveDraft();
+        setMsg((it.studentName || '') + ' 已经缴过，这笔跳过了', 'ok');
+        save(true);
+        return;
+      }
       st.paid = Number(it.paidAmount) || Number(st.due) || 0;
       st.date = it.date || today();
       st.method = '出纳收款';
