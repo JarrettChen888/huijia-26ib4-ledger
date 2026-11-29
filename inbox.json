@@ -1,14 +1,4 @@
 {
-  "updated": "2026-11-29T15:37:02.342Z",
-  "items": [
-    {
-      "id": "p205k5s58",
-      "type": "payment",
-      "date": "2026-11-29",
-      "studentId": "s29",
-      "studentName": "戴子恩",
-      "paidAmount": 100,
-      "createdAt": "2026-11-29T15:36:58.960Z"
-    }
-  ]
+  "updated": "2026-11-29T15:39:24+00:00",
+  "items": []
 }
